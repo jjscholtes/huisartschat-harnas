@@ -1,0 +1,108 @@
+{
+  "_toelichting": "Gestructureerde checklist per ingangsklacht onderbouwd uit lokale NHG-Standaarden (Alarmsymptomen/Spoed) en Thuisarts ('Wanneer bellen'), volgens de NTS-urgentieschaal (U0–U5). Elk item heeft 'bron' en 'gecontroleerd: false' en is niet bedoeld als vervanging van de gelicentieerde NHG-TriageWijzer/NTS.",
+  "urgenties": {
+    "U0": "Uitval vitale functies / reanimatie: direct 112",
+    "U1": "Levensbedreigend: per direct (ambulance / huisarts direct)",
+    "U2": "Spoed: vitale functies bedreigd, keten < 10 min / HAP zo snel mogelijk (max. 1 uur)",
+    "U3": "Dringend: beoordeling binnen enkele uren (dezelfde dag)",
+    "U4": "Niet dringend: zelfde of volgende werkdag",
+    "U5": "Geen spoed / advies: zelfzorgadvies of reguliere afspraak"
+  },
+  "ingangsklachten": {
+    "Pijn op de borst": [
+      {"id": "borst_drukkend", "vraag": "Drukkende, beklemmende of benauwende pijn?", "urgentie": "U1", "bron": "NHG-Standaard Acuut coronair syndroom / NTS", "gecontroleerd": false, "termen": ["drukkend", "beklemmend", "druk op de borst", "knellend"]},
+      {"id": "borst_uitstraling", "vraag": "Uitstraling naar arm, kaak, hals of rug?", "urgentie": "U1", "bron": "NHG-Standaard Acuut coronair syndroom / NTS", "gecontroleerd": false, "termen": ["straalt uit", "uitstraling", "naar de arm", "in de kaak", "naar de kaak"]},
+      {"id": "borst_vegetatief", "vraag": "Zweten, misselijk, bleek of grauw?", "urgentie": "U1", "bron": "NHG-Standaard Acuut coronair syndroom / NTS", "gecontroleerd": false, "termen": ["zweet", "zweten", "klam", "grauw", "bleek", "misselijk"]},
+      {"id": "borst_benauwd", "vraag": "Benauwd of kortademig?", "urgentie": "U1", "bron": "NHG-Standaard Acuut coronair syndroom / NTS", "gecontroleerd": false, "termen": ["benauwd", "kortademig", "adem tekort"]},
+      {"id": "borst_wegraking", "vraag": "Wegraking, flauwvallen of hartkloppingen?", "urgentie": "U1", "bron": "NTS ABCDE", "gecontroleerd": false, "termen": ["flauwgevallen", "weggeraakt", "bewusteloos", "wegraking"]},
+      {"id": "borst_hvz", "vraag": "Bekende hart- en vaatziekte of diabetes?", "urgentie": "U2", "bron": "NHG-Standaard Acuut coronair syndroom", "gecontroleerd": false, "termen": ["hartinfarct gehad", "stent", "bypass", "angina pectoris"]}
+    ],
+    "Hoofdpijn": [
+      {"id": "hp_donderslag", "vraag": "Plotseling ontstane, zeer hevige hoofdpijn (binnen een minuut maximaal)?", "urgentie": "U1", "bron": "NHG-Standaard Hoofdpijn", "gecontroleerd": false, "termen": ["plotselinge hoofdpijn", "plotseling ontstaan", "plotseling hevig", "plotselinge hevige", "donderslag", "ergste hoofdpijn", "knal in"]},
+      {"id": "hp_uitval", "vraag": "Uitval: verlamming, scheve mond, spraakstoornis, dubbelzien?", "urgentie": "U1", "bron": "NHG-Standaard Beroerte / Hoofdpijn", "gecontroleerd": false, "termen": ["verlamd", "scheve mond", "kan niet praten", "praat onduidelijk", "dubbelzien", "krachtsverlies"]},
+      {"id": "hp_bewustzijn", "vraag": "Suf, verward of verminderd aanspreekbaar?", "urgentie": "U1", "bron": "NTS ABCDE", "gecontroleerd": false, "termen": ["suf", "verward", "slecht aanspreekbaar", "sufheid"]},
+      {"id": "hp_nek_koorts", "vraag": "Nekstijfheid of koorts?", "urgentie": "U2", "bron": "NHG-Standaard Hoofdpijn / NTS", "gecontroleerd": false, "termen": ["nekstijf", "stijve nek", "koorts"]},
+      {"id": "hp_trauma", "vraag": "Recent hoofdletsel of gebruik van bloedverdunners?", "urgentie": "U2", "bron": "NHG-Standaard Hoofdtrauma", "gecontroleerd": false, "termen": ["gevallen op", "hoofd gestoten", "bloedverdunner", "antistolling", "apixaban", "rivaroxaban", "acenocoumarol"]}
+    ],
+    "Koorts bij kind": [
+      {"id": "kk_vlekjes", "vraag": "Vlekjes die niet wegdrukken?", "urgentie": "U1", "bron": "Thuisarts / NTS", "gecontroleerd": false, "termen": ["niet wegdrukken", "niet wegdrukbare", "puntbloedinkjes", "petechien"]},
+      {"id": "kk_suf", "vraag": "Suf, slap, ontroostbaar of slecht aanspreekbaar?", "urgentie": "U1", "bron": "Thuisarts / NTS", "gecontroleerd": false, "termen": ["suf", "slap", "ontroostbaar", "slecht aanspreekbaar", "reageert niet"]},
+      {"id": "kk_benauwd", "vraag": "Benauwd, snelle ademhaling of intrekkingen?", "urgentie": "U2", "bron": "Thuisarts / NTS", "gecontroleerd": false, "termen": ["benauwd", "snelle ademhaling", "intrekkingen", "kreunen"]},
+      {"id": "kk_jong", "vraag": "Jonger dan 3 maanden?", "urgentie": "U2", "bron": "Thuisarts / NTS", "gecontroleerd": false, "termen": ["weken oud", "1 maand", "2 maanden", "pasgeboren"]},
+      {"id": "kk_uitdroging", "vraag": "Drinkt slecht of plast weinig (minder natte luiers)?", "urgentie": "U2", "bron": "Thuisarts", "gecontroleerd": false, "termen": ["drinkt slecht", "drinkt niet", "weinig natte luiers", "plast weinig", "droge luiers"]}
+    ],
+    "Benauwdheid": [
+      {"id": "bn_spreken", "vraag": "Kan niet in hele zinnen spreken?", "urgentie": "U1", "bron": "NTS ABCDE / NHG-Standaard Astma", "gecontroleerd": false, "termen": ["kan niet praten", "geen hele zinnen", "kan niet uitspreken"]},
+      {"id": "bn_cyanose", "vraag": "Blauwe lippen of grauwe kleur?", "urgentie": "U1", "bron": "NTS ABCDE", "gecontroleerd": false, "termen": ["blauwe lippen", "blauw verkleurd", "blauw aan", "cyanose", "grauw"]},
+      {"id": "bn_borst", "vraag": "Plotseling ontstaan of samen met pijn op de borst?", "urgentie": "U1", "bron": "NHG-Standaard Acuut coronair syndroom / NTS", "gecontroleerd": false, "termen": ["pijn op de borst", "plotseling benauwd"]},
+      {"id": "bn_koorts", "vraag": "Koorts en zieke indruk?", "urgentie": "U2", "bron": "NHG-Standaard Acuut hoesten", "gecontroleerd": false, "termen": ["koorts", "erg ziek", "zieke indruk"]}
+    ],
+    "Buikpijn": [
+      {"id": "bp_shock", "vraag": "Hevige pijn met bleek, zweten of flauwvallen?", "urgentie": "U1", "bron": "NTS ABCDE", "gecontroleerd": false, "termen": ["flauwgevallen", "zweet", "klam", "bleek"]},
+      {"id": "bp_zwanger", "vraag": "Kans op zwangerschap of vaginaal bloedverlies?", "urgentie": "U2", "bron": "NHG / NTS", "gecontroleerd": false, "termen": ["zwanger", "overtijd", "bloedverlies"]},
+      {"id": "bp_bloed", "vraag": "Bloed braken of zwarte/bloederige ontlasting?", "urgentie": "U2", "bron": "NHG-Standaard Maagklachten / Rectaal bloedverlies", "gecontroleerd": false, "termen": ["bloed gebraakt", "bloed braken", "zwarte ontlasting", "bloed bij de ontlasting"]},
+      {"id": "bp_hevig", "vraag": "Zeer hevige of toenemende pijn, kan niet stil liggen?", "urgentie": "U2", "bron": "NHG / NTS", "gecontroleerd": false, "termen": ["hevige pijn", "ondraaglijk", "kan niet stil liggen", "steeds erger"]}
+    ],
+    "Plasklachten": [
+      {"id": "pk_koorts", "vraag": "Koorts, koude rillingen of pijn in de flank?", "urgentie": "U3", "bron": "NHG-Standaard Urineweginfecties", "gecontroleerd": false, "termen": ["koorts", "rillingen", "flank", "pijn in de zij", "pijn in de rug"]},
+      {"id": "pk_zwanger", "vraag": "Zwanger?", "urgentie": "U3", "bron": "NHG-Standaard Urineweginfecties", "gecontroleerd": false, "termen": ["zwanger"]},
+      {"id": "pk_man_kind", "vraag": "Man, kind of verminderde afweer?", "urgentie": "U4", "bron": "NHG-Standaard Urineweginfecties", "gecontroleerd": false, "termen": ["man", "jongen", "meisje", "prednison", "chemo"]}
+    ],
+    "Koorts bij volwassene": [
+      {"id": "kv_bewustzijn", "vraag": "Verward, suf of slecht aanspreekbaar?", "urgentie": "U1", "bron": "NTS ABCDE", "gecontroleerd": false, "termen": ["verward", "suf", "slecht aanspreekbaar", "reageert niet"]},
+      {"id": "kv_vlekjes", "vraag": "Niet-wegdrukbare vlekjes of nekstijfheid?", "urgentie": "U1", "bron": "NTS / Thuisarts", "gecontroleerd": false, "termen": ["niet wegdrukken", "niet wegdrukbare", "petechien", "nekstijf", "stijve nek"]},
+      {"id": "kv_benauwd", "vraag": "Ernstig benauwd of snelle ademhaling?", "urgentie": "U2", "bron": "NHG-Standaard Acuut hoesten / NTS", "gecontroleerd": false, "termen": ["benauwd", "kortademig", "snelle ademhaling"]},
+      {"id": "kv_afweer", "vraag": "Verminderde afweer (chemotherapie, immunosuppressiva)?", "urgentie": "U2", "bron": "NTS risicogroepen", "gecontroleerd": false, "termen": ["chemo", "chemotherapie", "immunosuppressiva", "weinig weerstand"]}
+    ],
+    "Hoesten": [
+      {"id": "hs_benauwd", "vraag": "Kortademig in rust of niet in hele zinnen kunnen spreken?", "urgentie": "U1", "bron": "NHG-Standaard Acuut hoesten / NTS", "gecontroleerd": false, "termen": ["kan niet praten", "geen hele zinnen", "benauwd in rust"]},
+      {"id": "hs_bloed", "vraag": "Bloed ophoesten?", "urgentie": "U2", "bron": "NHG-Standaard Acuut hoesten", "gecontroleerd": false, "termen": ["bloed ophoest", "bloed opgehoest", "bloed spugen", "hemoptoe"]},
+      {"id": "hs_borstpijn", "vraag": "Pijn op de borst of acuut ontstaan na immobilisatie?", "urgentie": "U2", "bron": "NHG-Standaard Diepe veneuze trombose en longembolie", "gecontroleerd": false, "termen": ["pijn op de borst", "druk op de borst", "pijn bij ademen"]}
+    ],
+    "Oorpijn": [
+      {"id": "op_mastoid", "vraag": "Zwelling/roodheid achter het oor of afstaand oor?", "urgentie": "U2", "bron": "NHG-Standaard Otitis media acuta bij kinderen", "gecontroleerd": false, "termen": ["achter het oor", "afstaand oor", "zwelling achter", "masto"]},
+      {"id": "op_neuro", "vraag": "Sufheid, ernstige draaiduizeligheid of aangezichtsverlamming?", "urgentie": "U2", "bron": "NHG-Standaard Otitis media acuta / Duizeligheid", "gecontroleerd": false, "termen": ["suf", "draaiduizelig", "scheef gezicht", "scheve mond"]}
+    ],
+    "Keelpijn": [
+      {"id": "kp_ademweg", "vraag": "Benauwd, stridor of kwijlen (slikken onmogelijk)?", "urgentie": "U1", "bron": "NHG-Standaard Acute keelpijn / NTS ABCDE", "gecontroleerd": false, "termen": ["stridor", "kwijlen", "kan niet slikken", "benauwd"]},
+      {"id": "kp_abces", "vraag": "Kaakklem (trismus) of eenzijdige hevige slikpijn met koorts?", "urgentie": "U2", "bron": "NHG-Standaard Acute keelpijn", "gecontroleerd": false, "termen": ["trismus", "kaakklem", "mond niet open", "peritonsillair"]}
+    ],
+    "Huiduitslag / jeuk": [
+      {"id": "hu_anafylaxie", "vraag": "Zwelling van lippen, tong of keel, of benauwdheid?", "urgentie": "U1", "bron": "NHG-Behandelrichtlijn Urticaria en angio-oedeem", "gecontroleerd": false, "termen": ["dikke tong", "dikke lippen", "gezwollen keel", "benauwd"]},
+      {"id": "hu_petechien", "vraag": "Niet-wegdrukbare vlekjes of uitgebreide blaarvorming?", "urgentie": "U1", "bron": "NTS / Thuisarts", "gecontroleerd": false, "termen": ["niet wegdrukken", "niet wegdrukbare", "petechien", "blaren"]}
+    ],
+    "Rugpijn": [
+      {"id": "rp_cauda", "vraag": "Uitval, niet kunnen plassen, incontinentie of doof gevoel in rijbroekgebied?", "urgentie": "U1", "bron": "NHG-Standaard Lumbosacraal radiculair syndroom", "gecontroleerd": false, "termen": ["niet meer plassen", "niet meer kunnen plassen", "urineretentie", "incontinent", "rijbroek", "doof gevoel rond"]},
+      {"id": "rp_kracht", "vraag": "Acuut krachtverlies in been of klapvoet?", "urgentie": "U2", "bron": "NHG-Standaard Lumbosacraal radiculair syndroom", "gecontroleerd": false, "termen": ["krachtsverlies", "klapvoet", "voet niet optillen", "kan been niet"]},
+      {"id": "rp_koorts", "vraag": "Koorts of voorgeschiedenis van maligniteit?", "urgentie": "U3", "bron": "NHG-Standaard Aspecifieke lagerugpijn", "gecontroleerd": false, "termen": ["koorts", "kanker", "maligniteit"]}
+    ],
+    "Hoofdtrauma": [
+      {"id": "ht_bewustzijn", "vraag": "Verlaagd bewustzijn (EMV < 15), suf of bewustzijnsverlies?", "urgentie": "U1", "bron": "NHG-Standaard Hoofdtrauma", "gecontroleerd": false, "termen": ["bewusteloos", "verlaagd bewustzijn", "suf", "slecht aanspreekbaar"]},
+      {"id": "ht_insult", "vraag": "Posttraumatisch insult of hoog-energetisch trauma (hoge val / ongeval > 45 km/u)?", "urgentie": "U1", "bron": "NHG-Standaard Hoofdtrauma", "gecontroleerd": false, "termen": ["insult", "stuipen", "van grote hoogte", "hoog-energetisch", "aangereden"]},
+      {"id": "ht_antistolling", "vraag": "Gebruik van antistolling of bekende stollingsstoornis?", "urgentie": "U2", "bron": "NHG-Standaard Hoofdtrauma", "gecontroleerd": false, "termen": ["bloedverdunner", "antistolling", "apixaban", "rivaroxaban", "acenocoumarol", "stollingsstoornis"]},
+      {"id": "ht_braken_amnesie", "vraag": "Braken, geheugenverlies (amnesie) of verwardheid?", "urgentie": "U2", "bron": "NHG-Standaard Hoofdtrauma", "gecontroleerd": false, "termen": ["braken", "overgeven", "geheugenverlies", "amnesie", "verward"]}
+    ],
+    "Rood oog / visusklachten": [
+      {"id": "oo_etsing", "vraag": "Chemische etsing (direct 10 minuten spoelen met water)?", "urgentie": "U1", "bron": "NHG-Standaard Rood oog en oogtrauma", "gecontroleerd": false, "termen": ["etsing", "chemische stof", "schoonmaakmiddel in", "kalk in het oog", "zuur in het oog"]},
+      {"id": "oo_visus", "vraag": "Acute visusdaling, zwart gordijn, plotse vlekken of lichtflitsen?", "urgentie": "U2", "bron": "NHG-Standaard Visusklachten", "gecontroleerd": false, "termen": ["plotseling slecht zien", "visusdaling", "zwart gordijn", "lichtflitsen", "ineens blind"]},
+      {"id": "oo_trauma", "vraag": "Oogtrauma (metaalslijpen, slaan op metaal, geweld, corpus alienum)?", "urgentie": "U2", "bron": "NHG-Standaard Rood oog en oogtrauma", "gecontroleerd": false, "termen": ["oogtrauma", "metaalslijpen", "iets in het oog gesprongen", "tak in het oog"]},
+      {"id": "oo_glaucoom", "vraag": "Hevige oogpijn met misselijkheid/braken, lichtschuwheid of vesikels op ooglid?", "urgentie": "U2", "bron": "NHG-Standaard Rood oog en oogtrauma", "gecontroleerd": false, "termen": ["oogpijn", "lichtschuwheid", "misselijk", "braken", "blaasjes op ooglid"]}
+    ],
+    "Duizeligheid": [
+      {"id": "dz_neuro", "vraag": "Dubbelzien, spraak- of slikstoornis, ataxie of uitval?", "urgentie": "U1", "bron": "NHG-Standaard Duizeligheid / Beroerte", "gecontroleerd": false, "termen": ["dubbelzien", "onduidelijk praten", "verslikken", "scheve mond", "verlamming"]},
+      {"id": "dz_cardio", "vraag": "Flauwvallen, pijn op de borst of hartkloppingen?", "urgentie": "U1", "bron": "NHG-Standaard Duizeligheid", "gecontroleerd": false, "termen": ["flauwgevallen", "wegraking", "pijn op de borst", "hartkloppingen"]},
+      {"id": "dz_hoofdpijn", "vraag": "Acuut ontstane hevige hoofdpijn of nekstijfheid?", "urgentie": "U2", "bron": "NHG-Standaard Duizeligheid / Hoofdpijn", "gecontroleerd": false, "termen": ["plotselinge hoofdpijn", "ergste hoofdpijn", "nekstijf"]}
+    ],
+    "Rectaal bloedverlies": [
+      {"id": "rb_shock", "vraag": "Veel bloedverlies met bleek, zweten, duizeligheid of flauwvallen?", "urgentie": "U1", "bron": "NHG-Standaard Rectaal bloedverlies", "gecontroleerd": false, "termen": ["veel bloedverlies", "bleek", "zweten", "flauwgevallen"]},
+      {"id": "rb_melena", "vraag": "Zwarte, teerachtige ontlasting (melaena)?", "urgentie": "U2", "bron": "NHG-Standaard Maagklachten / Rectaal bloedverlies", "gecontroleerd": false, "termen": ["zwarte ontlasting", "teerachtig", "melaena"]},
+      {"id": "rb_gewicht", "vraag": "Aanhoudend bloedverlies met ongewild gewichtsverlies?", "urgentie": "U4", "bron": "NHG-Standaard Rectaal bloedverlies", "gecontroleerd": false, "termen": ["afgevallen", "gewichtsverlies", "aanhoudend bloed"]}
+    ],
+    "Wonden / brandwonden": [
+      {"id": "wb_inhalatie", "vraag": "Inhalatieletsel (heesheid, stridor, roet) of hoogspanning?", "urgentie": "U1", "bron": "NHG-Behandelrichtlijn Brandwonden", "gecontroleerd": false, "termen": ["inhalatieletsel", "hees", "stridor", "roet", "hoogspanning"]},
+      {"id": "wb_bloeding", "vraag": "Spuitende (arteriële) of niet-stelpende bloeding?", "urgentie": "U1", "bron": "NHG-Behandelrichtlijn Traumatische wonden en bijtwonden", "gecontroleerd": false, "termen": ["spuitend bloed", "spuitende bloeding", "niet te stoppen"]},
+      {"id": "wb_brand_locatie", "vraag": "Grote brandwond (> 5-10% lichaamsoppervlak) of op gelaat, handen, voeten of genitaliën?", "urgentie": "U2", "bron": "NHG-Behandelrichtlijn Brandwonden", "gecontroleerd": false, "termen": ["grote brandwond", "brandwond in gezicht", "brandwond op hand"]},
+      {"id": "wb_bijtwond", "vraag": "Diepe bijtwond aan hand, gewricht of gelaat?", "urgentie": "U3", "bron": "NHG-Behandelrichtlijn Traumatische wonden en bijtwonden", "gecontroleerd": false, "termen": ["hondenbeet", "kattenbeet", "bijtwond", "mensenbeet"]}
+    ]
+  }
+}

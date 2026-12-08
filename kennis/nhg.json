@@ -1,0 +1,117 @@
+{
+  "_toelichting": "Eigen samenvattingen van NHG-Standaarden, overgenomen uit nhg_tests.py en gecontroleerd tegen richtlijnen.nhg.org (dec 2026). Geen letterlijke NHG-tekst. Vervangen door de echte standaarden zodra de licentie rond is.",
+  "fragmenten": [
+    {
+      "id": "uwi-vrouw",
+      "standaard": "NHG-Standaard Urineweginfecties",
+      "onderwerp": "Cystitis bij gezonde, niet-zwangere vrouw: antibiotica",
+      "doelgroep": "volwassen vrouw, niet zwanger",
+      "trefwoorden": ["blaasontsteking", "urineweginfectie", "uwi", "cystitis", "plassen", "branderig", "pijn bij plassen", "vaak plassen", "vrouw"],
+      "tekst": "Cystitis bij gezonde niet-zwangere vrouw: 1e keus nitrofurantoïne 5 dagen (2 dd 100 mg gereguleerde afgifte of 4 dd 50 mg); 2e keus fosfomycine 3 g eenmalig; 3e keus trimethoprim 1 dd 300 mg gedurende 3 dagen."
+    },
+    {
+      "id": "uwi-man",
+      "standaard": "NHG-Standaard Urineweginfecties",
+      "onderwerp": "Cystitis bij een man zonder koorts of weefselinvasie",
+      "doelgroep": "volwassen man",
+      "trefwoorden": ["blaasontsteking", "urineweginfectie", "uwi", "cystitis", "plassen", "branderig", "man"],
+      "tekst": "Cystitis bij een man: 1e keus nitrofurantoïne 2 dd 100 mg (gereguleerde afgifte) gedurende 7 dagen; 2e keus trimethoprim 1 dd 300 mg gedurende 7 dagen."
+    },
+    {
+      "id": "oma-beleid",
+      "standaard": "NHG-Standaard Otitis media acuta bij kinderen",
+      "onderwerp": "OMA bij kinderen: pijnstilling en wanneer antibiotica",
+      "doelgroep": "kinderen",
+      "trefwoorden": ["oorontsteking", "middenoorontsteking", "oorpijn", "otitis", "oma", "kind", "koorts", "loopoor", "afwachten"],
+      "tekst": "Geef altijd adequate pijnstilling (paracetamol 1e keus, op vaste tijden). Direct antibiotica alleen bij kinderen < 6 maanden, risicogroepen (o.a. KNO-afwijkingen, Downsyndroom, verminderde afweer) of forse algemene ziekteverschijnselen. Overweeg antibiotica bij < 2 jaar met dubbelzijdige OMA, loopoor met koorts/pijn bij eerste presentatie, of geen verbetering na 3 dagen."
+    },
+    {
+      "id": "oma-zuigeling",
+      "standaard": "NHG-Standaard Otitis media acuta bij kinderen",
+      "onderwerp": "OMA bij zuigelingen jonger dan 6 maanden",
+      "doelgroep": "zuigeling < 6 maanden",
+      "trefwoorden": ["oorontsteking", "middenoorontsteking", "baby", "zuigeling", "otitis", "oma"],
+      "tekst": "Kinderen jonger dan 6 maanden behoren tot de risicogroep: geef direct een oraal antibioticum. 1e keus amoxicilline 40 mg/kg/dag in 3 doses gedurende 7 dagen."
+    },
+    {
+      "id": "oma-dosering",
+      "standaard": "NHG-Standaard Otitis media acuta bij kinderen",
+      "onderwerp": "OMA: keuze en dosering antibioticum",
+      "doelgroep": "kinderen",
+      "trefwoorden": ["oorontsteking", "middenoorontsteking", "otitis", "oma", "amoxicilline", "dosering", "antibiotica"],
+      "tekst": "1e keus amoxicilline 40 mg/kg/dag in 3 doses gedurende 7 dagen. 2e keus (contra-indicatie amoxicilline): cotrimoxazol 36 mg/kg/dag in 2 doses, 5-7 dagen. Macroliden worden ontraden."
+    },
+    {
+      "id": "oma-neusspray",
+      "standaard": "NHG-Standaard Otitis media acuta bij kinderen",
+      "onderwerp": "OMA: geen neusspray",
+      "doelgroep": "kinderen",
+      "trefwoorden": ["oorontsteking", "middenoorontsteking", "neusspray", "neusdruppels", "zoutoplossing", "otitis", "oma"],
+      "tekst": "Schrijf geen decongestieve neusspray of -druppels voor; ook zoutoplossing in de neus wordt niet aanbevolen."
+    },
+    {
+      "id": "pneumonie",
+      "standaard": "NHG-Standaard Acuut hoesten",
+      "onderwerp": "Pneumonie bij volwassenen: antibiotica",
+      "doelgroep": "volwassenen",
+      "trefwoorden": ["longontsteking", "pneumonie", "hoesten", "koorts", "benauwd", "antibiotica"],
+      "tekst": "Pneumonie bij volwassenen: 1e keus amoxicilline 3 dd 500 mg gedurende 5 dagen; 2e keus doxycycline. Bij verhoogd risico op Q-koorts of Legionella is doxycycline 1e keus."
+    },
+    {
+      "id": "dm2-streefwaarde",
+      "standaard": "NHG-Standaard Diabetes mellitus type 2",
+      "onderwerp": "HbA1c-streefwaarden",
+      "doelgroep": "volwassenen met DM2",
+      "trefwoorden": ["diabetes", "suiker", "suikerziekte", "hba1c", "streefwaarde", "dm2", "oudere"],
+      "tekst": "HbA1c-streefwaarde ≤ 53 mmol/mol bij < 70 jaar. Bij ≥ 70 jaar vanaf behandelstap 2: 54-58 mmol/mol bij diabetesduur < 10 jaar, 54-64 mmol/mol bij diabetesduur ≥ 10 jaar."
+    },
+    {
+      "id": "dm2-stappenplan",
+      "standaard": "NHG-Standaard Diabetes mellitus type 2",
+      "onderwerp": "Stappenplan zonder zeer hoog cardiovasculair risico",
+      "doelgroep": "volwassenen met DM2",
+      "trefwoorden": ["diabetes", "suiker", "suikerziekte", "metformine", "gliclazide", "insuline", "stappenplan", "dm2"],
+      "tekst": "Stappenplan zonder zeer hoog risico: 1) metformine; 2) sulfonylureumderivaat, bij voorkeur gliclazide; 3) eenmaal daags (middel)langwerkende insuline (NPH), alternatief DPP4-remmer of GLP1-RA."
+    },
+    {
+      "id": "dm2-zeerhoog",
+      "standaard": "NHG-Standaard Diabetes mellitus type 2",
+      "onderwerp": "Stappenplan bij zeer hoog cardiovasculair risico",
+      "doelgroep": "volwassenen met DM2 en hart- en vaatziekte",
+      "trefwoorden": ["diabetes", "suiker", "hartinfarct", "sglt2", "dapagliflozine", "empagliflozine", "glp1", "dm2"],
+      "tekst": "Stappenplan zeer hoog risico (o.a. doorgemaakte hart- en vaatziekte): 1) SGLT2-remmer (bv. dapagliflozine of empagliflozine 10 mg); bij contra-indicatie een GLP1-receptoragonist; 2) metformine toevoegen; 3) GLP1-receptoragonist toevoegen."
+    },
+    {
+      "id": "cvrm-bloeddruk",
+      "standaard": "NHG-richtlijn Cardiovasculair risicomanagement",
+      "onderwerp": "Streefwaarden bloeddruk",
+      "doelgroep": "volwassenen met verhoogd cardiovasculair risico",
+      "trefwoorden": ["bloeddruk", "hypertensie", "hoge bloeddruk", "streefwaarde", "cvrm", "systolisch"],
+      "tekst": "Tot 70 jaar systolisch < 140 mmHg, of < 130 mmHg als dat goed verdragen wordt (vooral bij nierschade of diabetes). Vitale ouderen < 150 mmHg; kwetsbare ouderen < 150 mmHg met diastolisch ≥ 70."
+    },
+    {
+      "id": "cvrm-ldl",
+      "standaard": "NHG-richtlijn Cardiovasculair risicomanagement",
+      "onderwerp": "LDL-streefwaarden",
+      "doelgroep": "volwassenen met verhoogd cardiovasculair risico",
+      "trefwoorden": ["cholesterol", "ldl", "statine", "hartinfarct", "streefwaarde", "cvrm"],
+      "tekst": "Bij doorgemaakte hart- en vaatziekte tot 70 jaar LDL < 1,8 mmol/L; bij overige patiënten met verhoogd risico tot 70 jaar en vitale ouderen < 2,6 mmol/L."
+    },
+    {
+      "id": "cvrm-risicomodel",
+      "standaard": "NHG-richtlijn Cardiovasculair risicomanagement",
+      "onderwerp": "Risicoschatting",
+      "doelgroep": "volwassenen 40-90 jaar",
+      "trefwoorden": ["risico", "score2", "hart- en vaatziekten", "cvrm", "cholesterol"],
+      "tekst": "Het risico wordt geschat met SCORE2 (40-70 jaar) en SCORE2-OP (70-90 jaar), op basis van o.a. non-HDL-cholesterol."
+    },
+    {
+      "id": "keelpijn",
+      "standaard": "NHG-Standaard Acute keelpijn",
+      "onderwerp": "Diagnostiek bij acute keelpijn",
+      "doelgroep": "alle leeftijden",
+      "trefwoorden": ["keelpijn", "keelontsteking", "sneltest", "keelkweek", "strep", "angina"],
+      "tekst": "Het beleid wordt bepaald op basis van het klinische beeld; een streptokokkensneltest of keelkweek wordt niet aanbevolen."
+    }
+  ]
+}

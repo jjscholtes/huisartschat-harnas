@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoe werkt HuisartsChat? — Infographic</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --border: #dde5ec;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-soft: #e6f4f1;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --blue: #0284c7;
+      --purple: #6d28d9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --primary: #2dd4bf;
+        --primary-soft: #134e4a;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --blue: #38bdf8;
+        --purple: #c084fc;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+           background: var(--bg); color: var(--text); padding: 24px 16px; }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; }
+    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px;
+            font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block; }
+    h1 { font-size: 26px; margin: 10px 0 6px; letter-spacing: -.3px; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    h3 { font-size: 14px; margin: 0 0 6px; }
+    p { margin: 0; color: var(--muted); }
+    .btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+           color: var(--text); font: 600 12px/1 inherit; cursor: pointer; }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .box.good { border: 2px solid var(--success); }
+    .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; display: block; }
+    ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    li { margin-bottom: 4px; }
+    .step-nr { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+               font-weight: 700; font-size: 12px; color: #fff; margin-bottom: 8px; }
+    .step-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 600; }
+    .item { display: flex; gap: 12px; align-items: flex-start; background: var(--bg); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .item:last-child { margin-bottom: 0; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--card);
+             border: 1px solid var(--border); white-space: nowrap; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #0f172a; padding: 0; }
+      .card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="row-between">
+        <div style="max-width:650px">
+          <span class="pill"><span class="dot"></span>100% op de eigen computer · Geen internet of cloud nodig</span>
+          <h1>Hoe werkt HuisartsChat?</h1>
+          <p>Geen vrij fantaserende chatbot, maar taal-AI in een vast <strong style="color:var(--text)">medisch veiligheidsharnas</strong>.
+          De AI mag niet uit het eigen geheugen adviseren, mag niet zelf hoofdrekenen en elk antwoord wordt gecontroleerd voordat u het ziet.</p>
+        </div>
+        <button class="btn no-print" onclick="window.print()">Afdrukken / PDF</button>
+      </div>
+      <div class="grid2" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        <div class="box">
+          <span class="tag" style="color:var(--error)">✕ Gewone online chatbot</span>
+          <ul>
+            <li>Stuurt tekst naar externe servers in de cloud.</li>
+            <li>Antwoordt uit het hoofd en haalt buitenlandse richtlijnen door elkaar.</li>
+            <li>Gokt bij sommen zoals nierfunctie of kinderdosering per kilo.</li>
+          </ul>
+        </div>
+        <div class="box good">
+          <span class="tag" style="color:var(--success)">✓ HuisartsChat (met veiligheidsharnas)</span>
+          <ul style="color:var(--text)">
+            <li>Draait volledig op één computer in de praktijk; niets gaat naar internet.</li>
+            <li>Mag <strong>alleen</strong> antwoorden uit klaargelegde Nederlandse richtlijnen.</li>
+            <li>Rekent met vaste formules en controleert elk getal en medicijn achteraf.</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Wat gebeurt er achter de schermen bij elke vraag?</h2>
+      <ol class="grid5">
+        <li class="box">
+          <span class="step-nr" style="background:var(--blue)">1</span>
+          <h3>Uw vraag of casus</h3>
+          <p style="font-size:12.5px">Stel een richtlijnvraag, plak een e-consult (zonder naam/BSN) of vraag om een verwijsbrief of SOEP-regel.</p>
+          <div class="step-foot" style="color:var(--blue)">Gewoon in spreektaal</div>
+        </li>
+        <li class="box">
+          <span class="step-nr" style="background:var(--error)">2</span>
+          <h3>Rode-vlaggencheck</h3>
+          <p style="font-size:12.5px">Een vaste medische checklist kijkt direct mee op spoedsignalen en nog uit te vragen alarmsymptomen.</p>
+          <div class="step-foot" style="color:var(--error)">28 spoedregels · 17 klachten</div>
+        </li>
+        <li class="box">
+          <span class="step-nr" style="background:var(--primary)">3</span>
+          <h3>Opzoeken &amp; rekenen</h3>
+          <p style="font-size:12.5px">Het systeem zoekt passages in NHG-Standaarden en Kompas. Sommen gaan naar een aparte rekenmodule.</p>
+          <div class="step-foot" style="color:var(--primary)">NHG gaat altijd vóór</div>
+        </li>
+        <li class="box">
+          <span class="step-nr" style="background:var(--warning)">4</span>
+          <h3>Samenvatten met bron</h3>
+          <p style="font-size:12.5px">Pas nu schrijft de taal-AI een bondig antwoord uit de klaargelegde stukken, met klikbare bronnummers.</p>
+          <div class="step-foot" style="color:var(--warning)">Geen bron? Eerlijk melden</div>
+        </li>
+        <li class="box">
+          <span class="step-nr" style="background:var(--success)">5</span>
+          <h3>Dubbele eindcontrole</h3>
+          <p style="font-size:12.5px">Een controleur toetst getallen, eenheden, doseringen, allergieën en contra-indicaties vóór u het ziet.</p>
+          <div class="step-foot" style="color:var(--success)">✓ Keurmerk of waarschuwing</div>
+        </li>
+      </ol>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>Bronrangorde (lokaal ingeladen)</h2>
+        <div class="item" style="border-left:4px solid var(--success)">
+          <span class="badge" style="color:var(--success)">1e keus</span>
+          <div><h3>NHG-Standaarden &amp; LESA/LTA</h3><p style="font-size:12.5px">Altijd leidend voor het medisch beleid van de huisarts.</p></div>
+        </div>
+        <div class="item" style="border-left:4px solid var(--blue)">
+          <span class="badge" style="color:var(--blue)">Medicatie</span>
+          <div><h3>Farmacotherapeutisch Kompas</h3><p style="font-size:12.5px">Doseringen, bijwerkingen, interacties en directe links per middel.</p></div>
+        </div>
+        <div class="item" style="border-left:4px solid var(--purple)">
+          <span class="badge" style="color:var(--purple)">Terugval</span>
+          <div><h3>Specialistische richtlijnen (2e lijn)</h3><p style="font-size:12.5px">Alleen als de NHG niets heeft, altijd gemarkeerd als 2e lijn.</p></div>
+        </div>
+        <div class="item" style="border-left:4px solid var(--warning)">
+          <span class="badge" style="color:var(--warning)">Patiënt</span>
+          <div><h3>Thuisarts.nl (B1-uitleg)</h3><p style="font-size:12.5px">Voor het 1-klik patiëntbericht in begrijpelijke taal, nooit voor beleid.</p></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Vier vaste veiligheidssloten (geen AI)</h2>
+        <div class="item">
+          <span class="badge" style="color:var(--warning)">16×</span>
+          <div><h3>Medische rekenmodule</h3><p style="font-size:12.5px">Kinderdosering (mg/kg en ml drank), eGFR, KDIGO, Oudega/YEARS, QTc, CRB-65 en CHA₂DS₂-VASc.</p></div>
+        </div>
+        <div class="item">
+          <span class="badge" style="color:var(--success)">mg</span>
+          <div><h3>Getallen, eenheden &amp; doelgroep</h3><p style="font-size:12.5px">Rekent eenheden om (0,5 g = 500 mg, 1 week = 7 dagen) en waarschuwt bij volwassenendosis voor een kind.</p></div>
+        </div>
+        <div class="item">
+          <span class="badge" style="color:var(--error)">!</span>
+          <div><h3>Allergie &amp; contra-indicaties</h3><p style="font-size:12.5px">Signaleert allergiegroepen, NSAID bij antistolling of eGFR &lt; 30, zwangerschap en doxycycline &lt; 8 jaar.</p></div>
+        </div>
+        <div class="item">
+          <span class="badge" style="color:var(--primary)">HASP</span>
+          <div><h3>Verwijsbrief zonder verzinsels</h3><p style="font-size:12.5px">Gebruikt alleen uw eigen notities en zet &ldquo;Niet vermeld&rdquo; bij ontbrekende gegevens.</p></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="card">
+      <div class="grid3">
+        <div><h3>1. Blijft in de spreekkamer</h3><p style="font-size:12.5px">Draait lokaal op één computer zonder internetverkeer of cloud.</p></div>
+        <div><h3>2. Niets wordt opgeslagen</h3><p style="font-size:12.5px">Geen logbestanden met patiënttekst en geen automatische HIS-koppeling.</p></div>
+        <div><h3>3. De huisarts beslist altijd</h3><p style="font-size:12.5px">Verstuurt nooit zelf iets; levert alleen een controleerbaar concept.</p></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Lokale medische bronbestanden (auteursrecht / licentie — nooit op GitHub)
+bronnen/
+kennis/nhg_volledig.json
+kennis/nhg_aanvullend.json
+kennis/fk.json
+kennis/fk_index.json
+kennis/thuisarts.json
+kennis/richtlijnendatabase.json
+kennis/.cache/
+
+# Persoonlijke documenten en lokale evaluatie-uitvoer
+Projectplan*.md
+evaluatie/resultaten/
+
+# Tooling, Python en OS
+.claude/
+__pycache__/
+*.py[cod]
+.DS_Store

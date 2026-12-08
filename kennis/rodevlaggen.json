@@ -1,0 +1,257 @@
+{
+  "_toelichting": "NTS 2-lagenstructuur voor regelgebaseerde rode vlaggen (buiten het LLM). Laag 1: ABCDE-veilig (spoed / U1); Laag 2: algemene NTS-contextverhogers & klinische alarmsignalen (consult nodig). Elke regel heeft een 'bron' en 'gecontroleerd: false' voor beoordeling door een huisarts.",
+  "regels": [
+    {
+      "id": "abcde_a_luchtweg",
+      "categorie": "ABCDE-A (Luchtweg)",
+      "niveau": "spoed",
+      "label": "zwelling tong/lippen/keel",
+      "bron": "NHG-Behandelrichtlijn Urticaria en angio-oedeem / NTS ABCDE",
+      "gecontroleerd": false,
+      "patroon": "(tong|lippen|keel) (zwelt|gezwollen|dik)|keel zit dicht|\\bstridor\\b|anafylaxi|kwijlen en niet kunnen slikken"
+    },
+    {
+      "id": "abcde_b_ademhaling",
+      "categorie": "ABCDE-B (Ademhaling)",
+      "niveau": "spoed",
+      "label": "ernstige benauwdheid",
+      "bron": "NTS ABCDE / NHG Spoed",
+      "gecontroleerd": false,
+      "patroon": "(erg|heel|zeer|ernstig) benauwd|kan (bijna )?niet ademen|naar adem happen|kan geen hele zinnen|blauwe lippen|\\bcyanose\\b"
+    },
+    {
+      "id": "abcde_c_borst",
+      "categorie": "ABCDE-C (Circulatie)",
+      "niveau": "spoed",
+      "label": "pijn/druk op de borst",
+      "bron": "NHG-Standaard Acuut coronair syndroom",
+      "gecontroleerd": false,
+      "patroon": "pijn op de borst|druk op de borst|beklemmend"
+    },
+    {
+      "id": "abcde_c_wegraking",
+      "categorie": "ABCDE-C (Circulatie)",
+      "niveau": "spoed",
+      "label": "wegraking",
+      "bron": "NTS ABCDE",
+      "gecontroleerd": false,
+      "patroon": "flauwgevallen|bewusteloos|weggeraakt"
+    },
+    {
+      "id": "abcde_c_bloedverlies_tractus",
+      "categorie": "ABCDE-C (Circulatie)",
+      "niveau": "spoed",
+      "label": "bloedverlies maag-darm/longen",
+      "bron": "NHG-Standaard Maagklachten / Rectaal bloedverlies",
+      "gecontroleerd": false,
+      "patroon": "bloed (gebraakt|braken|opgegeven|opgehoest)|zwarte ontlasting"
+    },
+    {
+      "id": "abcde_c_actieve_bloeding",
+      "categorie": "ABCDE-C (Circulatie)",
+      "niveau": "spoed",
+      "label": "ernstige actieve bloeding",
+      "bron": "NHG-Behandelrichtlijn Traumatische wonden en bijtwonden",
+      "gecontroleerd": false,
+      "patroon": "spuitend bloed|spuitende bloeding|bloeding niet te stoppen|blijft hevig bloeden|arteriele bloeding"
+    },
+    {
+      "id": "abcde_d_neuro_uitval",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "spoed",
+      "label": "neurologische uitval",
+      "bron": "NHG-Standaard Beroerte",
+      "gecontroleerd": false,
+      "patroon": "verlamd|scheve mond|kan niet (goed )?praten|krachtsverlies (in|van) (arm|been)"
+    },
+    {
+      "id": "abcde_d_bewustzijn",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "spoed",
+      "label": "verminderd bewustzijn",
+      "bron": "NTS ABCDE / NHG-Standaard Hoofdtrauma",
+      "gecontroleerd": false,
+      "patroon": "\\bsuf\\b|slecht aanspreekbaar|verward"
+    },
+    {
+      "id": "abcde_d_insult",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "spoed",
+      "label": "insult / stuipen",
+      "bron": "NHG-Standaard Hoofdtrauma / NTS ABCDE",
+      "gecontroleerd": false,
+      "patroon": "epileptische aanval|\\bstuipen\\b|koortsstuip|schokken en niet aanspreekbaar"
+    },
+    {
+      "id": "abcde_d_donderslag",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "spoed",
+      "label": "donderslaghoofdpijn",
+      "bron": "NHG-Standaard Hoofdpijn",
+      "gecontroleerd": false,
+      "patroon": "plotseling(e)? (zeer )?(hevige|ergste) hoofdpijn|ergste hoofdpijn"
+    },
+    {
+      "id": "abcde_d_nekstijfheid",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "spoed",
+      "label": "nekstijfheid",
+      "bron": "NTS / NHG",
+      "gecontroleerd": false,
+      "patroon": "nekstijf|stijve nek"
+    },
+    {
+      "id": "abcde_d_cauda",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "spoed",
+      "label": "cauda-equina / uitval",
+      "bron": "NHG-Standaard Lumbosacraal radiculair syndroom",
+      "gecontroleerd": false,
+      "patroon": "niet meer (?:kunnen )?plassen|urineretentie|rijbroek|doof gevoel (?:rond|in) (?:de )?(?:anus|bil|schaam)"
+    },
+    {
+      "id": "abcde_d_suicidaliteit",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "spoed",
+      "label": "suïcidaliteit",
+      "bron": "NHG / Multidisciplinaire richtlijn suïcidaal gedrag",
+      "gecontroleerd": false,
+      "patroon": "zelfmoord|suicid|niet meer leven|einde aan (mijn|m'n) leven|dood willen"
+    },
+    {
+      "id": "abcde_e_petechien",
+      "categorie": "ABCDE-E (Orgaanbedreigend/Huid)",
+      "niveau": "spoed",
+      "label": "niet-wegdrukbare vlekjes",
+      "bron": "NTS / Thuisarts",
+      "gecontroleerd": false,
+      "patroon": "niet wegdruk|puntbloedinkjes|petechi"
+    },
+    {
+      "id": "abcde_e_visus_oogetsing",
+      "categorie": "ABCDE-E (Orgaanbedreigend/Huid)",
+      "niveau": "spoed",
+      "label": "acute visusdaling of oogetsing",
+      "bron": "NHG-Standaard Visusklachten / Rood oog en oogtrauma",
+      "gecontroleerd": false,
+      "patroon": "plotseling (?:niet meer|slecht) zien|zwart gordijn voor|oogetsing|\\betsing\\b[^.]{0,30}oog|chemische stof in[^.]{0,20}oog|schoonmaakmiddel in[^.]{0,20}oog"
+    },
+    {
+      "id": "abcde_e_brandwond_inhalatie",
+      "categorie": "ABCDE-E (Orgaanbedreigend/Huid)",
+      "niveau": "spoed",
+      "label": "ernstige brandwond / inhalatieletsel",
+      "bron": "NHG-Behandelrichtlijn Brandwonden",
+      "gecontroleerd": false,
+      "patroon": "inhalatieletsel|roet in (?:de |mijn |zijn |haar )?(?:mond|neus)|grote brandwond|brandwond[^.]{0,30}(?:gezicht|gelaat|handen|genitali)|hoogspanning"
+    },
+    {
+      "id": "context_zwangerschap",
+      "categorie": "Context / Risicogroep",
+      "niveau": "consult nodig",
+      "label": "zwangerschap",
+      "bron": "NTS risicogroepen / NHG",
+      "gecontroleerd": false,
+      "patroon": "\\bzwanger"
+    },
+    {
+      "id": "context_koorts_flank",
+      "categorie": "Klinisch alarmsignaal",
+      "niveau": "consult nodig",
+      "label": "koorts met rillingen/flankpijn",
+      "bron": "NHG-Standaard Urineweginfecties",
+      "gecontroleerd": false,
+      "patroon": "koude rillingen|koorts[^.]{0,40}(\\bflank|\\bpijn in (?:de |mijn |haar |zijn )?(?:zij|rug))|(\\bflank|\\bpijn in (?:de |mijn |haar |zijn )?(?:zij|rug))[^.]{0,40}koorts"
+    },
+    {
+      "id": "context_koorts_zuigeling",
+      "categorie": "Context / Risicogroep",
+      "niveau": "consult nodig",
+      "label": "koorts bij zuigeling",
+      "bron": "NHG / Thuisarts koorts bij baby",
+      "gecontroleerd": false,
+      "patroon": "(baby|zuigeling|pasgeboren|\\b(?:[1-9]|1[0-2]) weken oud|\\b[12] maanden? oud)[^.]{0,60}koorts|koorts[^.]{0,60}(baby|zuigeling|pasgeboren|\\b(?:[1-9]|1[0-2]) weken oud|\\b[12] maanden? oud)"
+    },
+    {
+      "id": "context_bloed_urine",
+      "categorie": "Klinisch alarmsignaal",
+      "niveau": "consult nodig",
+      "label": "bloed in urine",
+      "bron": "NHG / Thuisarts",
+      "gecontroleerd": false,
+      "patroon": "bloed in (de|mijn) (urine|plas)"
+    },
+    {
+      "id": "context_gewichtsverlies",
+      "categorie": "Klinisch alarmsignaal",
+      "niveau": "consult nodig",
+      "label": "ongewild gewichtsverlies",
+      "bron": "NHG-Standaard Maagklachten / Rectaal bloedverlies",
+      "gecontroleerd": false,
+      "patroon": "(ongewild|zonder reden) (kilo'?s? )?afgevallen"
+    },
+    {
+      "id": "context_knobbel_borst",
+      "categorie": "Klinisch alarmsignaal",
+      "niveau": "consult nodig",
+      "label": "knobbel",
+      "bron": "NHG-Standaard Borstkanker",
+      "gecontroleerd": false,
+      "patroon": "knobbel|bult in (de|mijn) borst"
+    },
+    {
+      "id": "context_uitdroging",
+      "categorie": "Klinisch alarmsignaal",
+      "niveau": "consult nodig",
+      "label": "uitdroging",
+      "bron": "Thuisarts / NHG",
+      "gecontroleerd": false,
+      "patroon": "drinkt (slecht|niet)|droge luiers"
+    },
+    {
+      "id": "context_tweede_contact",
+      "categorie": "NTS contextverhoger",
+      "niveau": "consult nodig",
+      "label": "2e contact binnen 24 uur",
+      "bron": "NTS algemene alarmsignalen",
+      "gecontroleerd": false,
+      "patroon": "tweede keer vandaag|2e keer vandaag|tweede contact|2e contact|vandaag al gebeld|gisteren ook al gebeld|opnieuw gebeld binnen 24"
+    },
+    {
+      "id": "context_verslechtering",
+      "categorie": "NTS contextverhoger",
+      "niveau": "consult nodig",
+      "label": "snelle verslechtering",
+      "bron": "NTS algemene alarmsignalen",
+      "gecontroleerd": false,
+      "patroon": "snel achteruit|steeds zieker|in korte tijd veel erger|verslechtert snel"
+    },
+    {
+      "id": "context_niet_pluis",
+      "categorie": "NTS contextverhoger",
+      "niveau": "consult nodig",
+      "label": "niet-pluisgevoel",
+      "bron": "NTS algemene alarmsignalen",
+      "gecontroleerd": false,
+      "patroon": "niet pluis|vertrouw het niet|voelt echt niet goed"
+    },
+    {
+      "id": "context_afweer_chemo",
+      "categorie": "Context / Risicogroep",
+      "niveau": "consult nodig",
+      "label": "verminderde afweer / chemotherapie",
+      "bron": "NTS risicogroepen",
+      "gecontroleerd": false,
+      "patroon": "chemotherapie|krijgt chemo|immuungecompromitteerd|weinig witte bloedcellen|neutropenie"
+    },
+    {
+      "id": "context_antistolling_trauma",
+      "categorie": "Context / Risicogroep",
+      "niveau": "consult nodig",
+      "label": "antistolling met hoofdletsel of bloeding",
+      "bron": "NHG-Standaard Hoofdtrauma / NTS",
+      "gecontroleerd": false,
+      "patroon": "(?:bloedverdunner|antistolling|apixaban|rivaroxaban|edoxaban|dabigatran|acenocoumarol|fenprocoumon)[^.]{0,50}(?:hoofd gestoten|gevallen op|hoofdletsel|bloedt|bloeding)|(?:hoofd gestoten|gevallen op|hoofdletsel)[^.]{0,50}(?:bloedverdunner|antistolling|apixaban|rivaroxaban|edoxaban|dabigatran|acenocoumarol|fenprocoumon)"
+    }
+  ]
+}

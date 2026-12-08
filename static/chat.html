@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>HuisartsChat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root {
+    --bg:#f3f7f8; --bg2:#e8f3f3; --kaart:#ffffff; --kaart2:#f7fafb; --rand:#e2e9ec; --tekst:#14232c; --zacht:#5d6e78;
+    --accent:#0d7f8a; --accent2:#14a39c; --accent-zacht:#e3f4f3; --accent-tekst:#0a6a73;
+    --groen:#18794e; --groen-zacht:#e3f5ea; --oranje:#a75a06; --oranje-zacht:#fff4e2; --rood:#c0262d; --rood-zacht:#fdeaea;
+    --paars:#6a4bc4; --paars-zacht:#efeafd; --schaduw:0 1px 2px rgba(16,40,52,.05), 0 6px 20px rgba(16,40,52,.06);
+    --patient:#fffaf1; --patient-rand:#f1dcb4;
+    --target-size:24px;
+  }
+  @media (pointer: coarse) {
+    :root { --target-size:44px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0f171b; --bg2:#10252a; --kaart:#172228; --kaart2:#1c2a31; --rand:#26363e; --tekst:#e4edf0; --zacht:#93a5ae;
+      --accent:#2bb5b0; --accent2:#3fc9b9; --accent-zacht:#123236; --accent-tekst:#6fd8d2;
+      --groen:#5fd39a; --groen-zacht:#13301f; --oranje:#f0b25e; --oranje-zacht:#33260f; --rood:#ff8a8a; --rood-zacht:#3a1719;
+      --paars:#b8a4ff; --paars-zacht:#2a2342; --schaduw:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+      --patient:#241f14; --patient-rand:#4a3c20;
+    }
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { height:100vh; height:100dvh; font:15px/1.6 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--tekst);
+         background:radial-gradient(1200px 500px at 50% -200px, var(--bg2), var(--bg)); display:flex; flex-direction:column;
+         overflow-wrap:break-word; -webkit-font-smoothing:antialiased; }
+  a, code { overflow-wrap:anywhere; }
+  h1, h2, h3, h4 { text-wrap:balance; }
+  p, li { text-wrap:pretty; }
+  button { font:inherit; color:inherit; }
+  button, a, label, summary { touch-action:manipulation; }
+  svg { flex:none; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  :where(.knop-licht, #stuur, .b1knop, .acties button, .herstelknop, summary, .schakel) {
+    min-block-size:var(--target-size); min-inline-size:var(--target-size);
+  }
+
+  /* kopbalk */
+  header { display:flex; align-items:center; gap:10px;
+           padding:max(10px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 10px max(18px, env(safe-area-inset-left, 0px));
+           background:color-mix(in srgb, var(--kaart) 80%, transparent);
+           backdrop-filter:blur(12px); border-bottom:1px solid var(--rand); position:relative; z-index:2; }
+  .merk { display:flex; align-items:center; gap:10px; min-width:0; }
+  .logo { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; color:#fff;
+          background:linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow:0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .merk h1 { font-size:17px; margin:0; letter-spacing:-.2px; line-height:1.1; }
+  .merk h1 b { color:var(--accent); }
+  .merk small { display:block; font-size:12px; color:var(--zacht); font-weight:400; }
+  .lokaal { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--groen);
+            background:var(--groen-zacht); padding:3px 10px; border-radius:999px; flex:none; }
+  .lokaal i { width:7px; height:7px; border-radius:50%; background:var(--groen); box-shadow:0 0 0 0 var(--groen); animation:puls 2.4s infinite; }
+  @keyframes puls { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--groen) 60%, transparent); } 70%,100% { box-shadow:0 0 0 7px transparent; } }
+  .rechts { margin-left:auto; display:flex; gap:12px; align-items:center; font-size:13px; color:var(--zacht); flex:none; }
+  .schakel { display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none; }
+  .schakel input { appearance:none; width:34px; height:20px; border-radius:999px; background:var(--rand); position:relative; cursor:pointer; transition:background .2s; margin:0; }
+  .schakel input::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+  .schakel input:checked { background:var(--accent); } .schakel input:checked::after { transform:translateX(14px); }
+  .schakel input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .knop-licht { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:600; padding:7px 12px; border:1px solid var(--rand);
+                border-radius:10px; background:var(--kaart); cursor:pointer; transition:border-color .15s, color .15s; }
+  .knop-licht:hover { border-color:var(--accent); color:var(--accent-tekst); }
+
+  /* gesprek */
+  #gesprek { flex:1; overflow-y:auto; overscroll-behavior-y:contain;
+             scroll-padding-bottom:calc(5rem + env(safe-area-inset-bottom, 0px));
+             padding:24px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+             scroll-behavior:smooth; }
+  .kolom { max-width:840px; margin:0 auto; container:chat / inline-size; }
+  .leeg { text-align:center; margin-top:4.5vh; animation:in .4s ease-out; }
+  .leeg .logo { width:52px; height:52px; border-radius:15px; margin:0 auto 14px; }
+  .leeg h2 { font-size:clamp(1.35rem, 1rem + 2vw, 1.75rem); letter-spacing:-.5px; margin:0 0 6px; }
+  .leeg > p { color:var(--zacht); margin:0 auto; max-width:540px; font-size:14.5px; }
+  .mogelijkheden { display:grid; grid-template-columns:1fr; gap:10px; margin-top:22px; text-align:left; }
+  @container chat (inline-size > 36rem) {
+    .mogelijkheden { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  }
+  .mogelijkheden details.kaartje { border:1px solid var(--rand); background:var(--kaart); border-radius:14px;
+                                   padding:0; box-shadow:var(--schaduw); transition:border-color .15s, box-shadow .15s; align-self:start; }
+  .mogelijkheden details.kaartje:hover { border-color:color-mix(in srgb, var(--accent) 45%, var(--rand)); }
+  .mogelijkheden details.kaartje[open] { border-color:color-mix(in srgb, var(--accent) 55%, var(--rand)); }
+  .mogelijkheden details.kaartje > summary { padding:12px 14px; gap:11px; font-weight:600; border-radius:14px; }
+  .mogelijkheden details.kaartje > summary::before { display:none; }
+  .mogelijkheden details.kaartje > summary::after { content:"›"; margin-left:auto; font-size:18px; line-height:1; color:var(--zacht);
+                                                    flex:none; transition:transform .18s, color .18s; }
+  .mogelijkheden details.kaartje[open] > summary::after { transform:rotate(90deg); color:var(--accent); }
+  .mogelijkheden details.kaartje > summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .mogelijkheden .ico { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none;
+                        background:var(--accent-zacht); color:var(--accent-tekst); }
+  .mogelijkheden .koptekst { min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .mogelijkheden .titel { font-size:13.5px; font-weight:700; color:var(--tekst); line-height:1.25; }
+  .mogelijkheden .sub { font-size:12px; font-weight:500; color:var(--zacht); line-height:1.3; }
+  .mogelijkheden .toelichting { padding:0 14px 13px 59px; font-size:13px; line-height:1.55; color:var(--zacht); }
+  .mogelijkheden .toelichting p { margin:0; max-width:none; }
+  .mogelijkheden .voorbeeld { display:block; margin-top:7px; padding:6px 9px; border-radius:8px; background:var(--kaart2);
+                              border:1px solid var(--rand); font-size:12px; color:var(--tekst); line-height:1.4; }
+  .mogelijkheden .voorbeeld b { color:var(--accent-tekst); font-weight:600; }
+
+  .harnas-uitleg { margin-top:12px; text-align:left; background:var(--kaart2); border:1px solid var(--rand); border-radius:12px; padding:0 14px; }
+  .harnas-uitleg > summary { font-size:12.5px; font-weight:600; color:var(--zacht); padding:10px 0; gap:8px; }
+  .harnas-uitleg > summary:hover { color:var(--accent-tekst); }
+  .harnas-uitleg > summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
+  .harnas-uitleg .uitleg-inhoud { padding:2px 0 12px 18px; font-size:12.5px; line-height:1.55; color:var(--zacht); }
+  .harnas-uitleg ul { margin:0; padding-left:16px; display:grid; gap:4px; }
+  .harnas-uitleg li b { color:var(--tekst); }
+
+  details::details-content { interpolate-size:allow-keywords; overflow:clip; contain:layout; }
+  details:not([open])::details-content { block-size:0; }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content { transition:block-size .22s ease, content-visibility .22s ease allow-discrete; }
+  }
+
+  .bericht { margin:0 0 22px; animation:in .25s ease-out; }
+  @keyframes in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  .ik { display:flex; justify-content:flex-end; }
+  .ik .ballon { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-radius:18px 18px 6px 18px;
+                padding:11px 16px; max-width:80%; white-space:pre-wrap; box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .zij { display:flex; gap:12px; align-items:flex-start; }
+  .avatar { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; color:#fff; margin-top:2px;
+            background:linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .zij .ballon { flex:1; min-width:0; background:var(--kaart); border:1px solid var(--rand); border-radius:6px 18px 18px 18px;
+                 padding:14px 18px; box-shadow:var(--schaduw); }
+  .zij .ballon p { margin:0 0 10px; } .zij .ballon p:last-child { margin-bottom:0; }
+  .zij .ballon ul, .zij .ballon ol { margin:4px 0 10px; padding-left:22px; } .zij .ballon li { margin:3px 0; }
+  .zij .ballon li::marker { color:var(--accent); }
+  .zij .ballon h3, .zij .ballon h4 { font-size:15px; margin:14px 0 6px; color:var(--accent-tekst); }
+  .zij .ballon h4:first-child { margin-top:0; }
+  sup.bron { font-size:10.5px; font-weight:700; color:var(--accent-tekst); background:var(--accent-zacht); border-radius:6px;
+             padding:1px 5px; margin-left:2px; cursor:pointer; vertical-align:super; line-height:1; }
+  sup.bron:hover { background:var(--accent); color:#fff; }
+  .alarm { display:flex; gap:10px; align-items:center; background:var(--rood-zacht); color:var(--rood); border:1px solid color-mix(in srgb, var(--rood) 25%, transparent);
+           border-radius:12px; padding:10px 14px; margin-bottom:12px; font-weight:600; font-size:14px; }
+
+  /* typen-indicator */
+  .inhoud.cursor:empty { min-height:24px; display:flex; gap:5px; align-items:center; }
+  .inhoud.cursor:empty::before { content:"Bronnen doorzoeken"; color:var(--zacht); font-size:14px; margin-right:6px; }
+  .inhoud.cursor:empty::after { content:""; width:6px; height:6px; border-radius:50%; background:var(--accent);
+                                box-shadow:10px 0 0 var(--accent), 20px 0 0 var(--accent); animation:stip 1.2s infinite; margin-right:20px; }
+  @keyframes stip { 0%,100% { opacity:.25; } 50% { opacity:1; } }
+  .inhoud.cursor:not(:empty) > :last-child::after { content:"▍"; animation:knip 1s steps(1) infinite; color:var(--accent); margin-left:1px; }
+  @keyframes knip { 50% { opacity:0; } }
+
+  /* voet onder antwoord */
+  .voet { margin-top:12px; padding-top:10px; border-top:1px dashed var(--rand); font-size:12.5px; color:var(--zacht);
+          display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .voet:empty { display:none; }
+  .controle { display:inline-flex; align-items:center; gap:5px; font-weight:600; padding:3px 10px; border-radius:999px; }
+  .controle.ok { color:var(--groen); background:var(--groen-zacht); } .controle.fout { color:var(--oranje); background:var(--oranje-zacht); }
+  .meta { color:var(--zacht); }
+  .acties button { font-size:12px; font-weight:600; border:1px solid var(--rand); background:var(--kaart); border-radius:8px; padding:3px 10px;
+                   cursor:pointer; color:var(--zacht); }
+  .acties button:hover { color:var(--accent-tekst); border-color:var(--accent); }
+  .herstelknop { font-size:12px; font-weight:600; border:1px solid color-mix(in srgb, var(--oranje) 45%, transparent);
+                 background:var(--oranje-zacht); color:var(--oranje); border-radius:8px; padding:4px 10px; cursor:pointer; }
+  .herstelknop:disabled { opacity:.55; cursor:default; }
+  details { flex-basis:100%; background:var(--kaart2); border:1px solid var(--rand); border-radius:12px; padding:0 12px; }
+  summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--tekst); padding:9px 0; list-style:none; display:flex; align-items:center; gap:6px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"›"; font-size:16px; color:var(--accent); transition:transform .15s; display:inline-block; }
+  details[open] summary::before { transform:rotate(90deg); }
+  .bronitem { font-size:13px; line-height:1.5; color:var(--tekst); background:var(--kaart); border:1px solid var(--rand); border-left:3px solid var(--rand);
+              border-radius:8px; padding:8px 12px; margin:0 0 8px; transition:background .2s, border-color .2s; }
+  .bronitem.licht { border-left-color:var(--accent); background:var(--accent-zacht); }
+  .bronitem a { color:var(--accent-tekst); font-weight:600; text-decoration:none; } .bronitem a:hover { text-decoration:underline; }
+  .label { font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; margin:0 4px; letter-spacing:.2px; }
+  .l-nhg { background:var(--groen-zacht); color:var(--groen); } .l-aanv { background:#e6f4ea; color:#1b6e35; } .l-fk { background:#e0f2fe; color:#0369a1; } .l-pat { background:var(--oranje-zacht); color:var(--oranje); } .l-spec { background:var(--paars-zacht); color:var(--paars); }
+  .fk-links { font-size:12.5px; color:var(--zacht); margin-top:8px; padding-top:6px; border-top:1px dashed var(--rand); }
+  .fk-links a { color:var(--accent-tekst); text-decoration:none; margin-right:10px; } .fk-links a:hover { text-decoration:underline; }
+  .b1knop { flex-basis:100%; display:inline-flex; justify-content:center; align-items:center; gap:8px; margin-top:4px; font-size:14px; font-weight:600;
+            border:1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); color:var(--accent-tekst); background:var(--accent-zacht);
+            border-radius:12px; padding:10px 14px; cursor:pointer; transition:background .15s, border-color .15s; }
+  .b1knop:hover { border-style:solid; border-color:var(--accent); }
+  .b1knop:disabled { opacity:.55; cursor:default; }
+
+  /* bericht aan patiënt */
+  .patient { padding-left:44px; }
+  .patient .ballon { background:var(--patient); border:1px solid var(--patient-rand); border-radius:18px; position:relative; }
+  .patient .kop { display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--oranje); margin-bottom:10px; }
+  .patient .kop em { font-style:normal; font-weight:600; font-size:11px; background:var(--oranje-zacht); padding:2px 8px; border-radius:999px; }
+  .patient .inhoud { font-size:15.5px; }
+  .patient .voet { border-top-color:var(--patient-rand); }
+
+  /* invoer */
+  footer { padding:8px max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .invoer { display:flex; gap:10px; align-items:flex-end; background:var(--kaart); border:1px solid var(--rand); border-radius:18px;
+            padding:8px 8px 8px 16px; box-shadow:var(--schaduw); transition:border-color .15s, box-shadow .15s; }
+  .invoer:focus-within { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-zacht), var(--schaduw); }
+  textarea { flex:1; width:100%; border:0; outline:0; resize:none; font:inherit;
+             field-sizing:content; height:auto; min-block-size:1.5lh; max-block-size:8lh; max-height:220px;
+             background:transparent; color:inherit; padding:7px 0; }
+  textarea::placeholder { color:var(--zacht); }
+  #stuur { width:40px; height:40px; display:grid; place-items:center; border:0; border-radius:12px; cursor:pointer; color:#fff; flex:none;
+           background:linear-gradient(135deg, var(--accent), var(--accent2)); transition:transform .1s, opacity .15s; }
+  #stuur:hover { transform:scale(1.05); } #stuur:disabled { opacity:.4; cursor:default; transform:none; }
+  .disclaimer { display:flex; justify-content:center; align-items:center; gap:6px; font-size:12px; color:var(--zacht); text-align:center; margin-top:8px; }
+
+  @media (pointer: coarse) {
+    sup.bron { padding:3px 7px; font-size:11.5px; }
+    textarea { font-size:16px; }
+    .fk-links a { display:inline-block; padding:6px 2px; }
+  }
+  @media (max-width:640px) {
+    header { padding:max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); gap:8px; }
+    .merk small, .schakel span { display:none; }
+    .rechts { gap:8px; }
+    #gesprek { padding:16px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px)); }
+    .leeg { margin-top:10px; }
+    .leeg .logo { width:44px; height:44px; border-radius:13px; margin-bottom:10px; }
+    .mogelijkheden { gap:8px; margin-top:16px; }
+    .mogelijkheden details.kaartje > summary { padding:11px 12px; }
+    .mogelijkheden .toelichting { padding:0 12px 12px 12px; }
+    .zij > .avatar { display:none; }
+    .patient { padding-left:0; }
+    .ik .ballon { max-width:88%; padding:10px 14px; }
+    .zij .ballon { padding:12px 14px; }
+    .bericht { margin-bottom:16px; }
+    footer { padding:6px max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+    .invoer { padding:6px 6px 6px 14px; border-radius:16px; }
+    textarea { font-size:16px; }
+    #stuur { width:44px; height:44px; }
+    .disclaimer { font-size:11px; margin-top:6px; }
+  }
+  @media (max-width:480px) {
+    .lokaal { padding:5px 7px; }
+    .lokaal b, .knop-licht .knop-tekst { display:none; }
+    .knop-licht { padding:0 10px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12.5 8v7M9 11.5h7"/></symbol>
+  <symbol id="i-pil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7"/></symbol>
+  <symbol id="i-reken" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-hart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-soep" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 10 1.6 1.6L14.5 8M9 15h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pijl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-schild" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-alarm" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9v4M12 17h.01"/></symbol>
+</svg>
+<header>
+  <div class="merk">
+    <div class="logo"><svg width="20" height="20"><use href="#i-logo"/></svg></div>
+    <h1>Huisarts<b>Chat</b><small>antwoorden met bron uit NHG, FK, Thuisarts en richtlijnen</small></h1>
+  </div>
+  <span class="lokaal" title="Alles draait op deze computer; er gaat niets naar internet"><i></i><b>lokaal</b></span>
+  <div class="rechts">
+    <label class="schakel" title="Denken aan: soms grondiger, maar 3-5× trager"><input type="checkbox" id="denken"><span>denken</span></label>
+    <button id="nieuw" class="knop-licht" aria-label="Nieuw gesprek"><svg width="15" height="15" aria-hidden="true"><use href="#i-plus"/></svg><span class="knop-tekst">Nieuw gesprek</span></button>
+  </div>
+</header>
+
+<div id="gesprek"><div class="kolom" id="berichten">
+  <div class="leeg" id="leeg">
+    <div class="logo"><svg width="30" height="30" aria-hidden="true"><use href="#i-logo"/></svg></div>
+    <h2>Waarmee kan ik helpen?</h2>
+    <p>Stel een vraag, plak een e-consult of laat een verwijsbrief of SOEP-regel maken. Klik op een onderdeel voor toelichting en voorbeelden.</p>
+    <section class="mogelijkheden" aria-label="Functies van HuisartsChat">
+      <details class="kaartje">
+        <summary>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-pil"/></svg></span>
+          <span class="koptekst"><span class="titel">Richtlijn &amp; medicatiebeleid</span><span class="sub">142 NHG-Standaarden, LESA/LTA &amp; FK</span></span>
+        </summary>
+        <div class="toelichting">
+          <p>Vraag naar 1e- en 2e-keusbehandeling, doseringen, behandelduur, streefwaarden, bijwerkingen of contra-indicaties. Antwoorden volgen een vaste bronrangorde (NHG gaat altijd voor, aangevuld met Farmacotherapeutisch Kompas en 2e-lijnsrichtlijnen) met klikbare bronnummers.</p>
+          <span class="voorbeeld"><b>Voorbeeld:</b> &ldquo;Wat is het beleid bij acute cystitis bij 38 weken zwangerschap?&rdquo;</span>
+        </div>
+      </details>
+
+      <details class="kaartje">
+        <summary>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-reken"/></svg></span>
+          <span class="koptekst"><span class="titel">Klinisch rekenen &amp; beslisregels</span><span class="sub">16 deterministische NHG-rekentools</span></span>
+        </summary>
+        <div class="toelichting">
+          <p>Het model rekent nooit uit het hoofd. Ingebouwde tools berekenen o.a. kinderdoseringen (mg/kg én ml suspensie), CKD-EPI 2021, Cockcroft-Gault (incl. obesitascorrectie), KDIGO-stadium, eerstelijns DVT (Oudega), YEARS, CHA2DS2-VASc, CRB-65/CURB-65, QTc, Friedewald-LDL, jicht (Janssens), TIS-eczeem, BMI en HbA1c/lab-eenheden.</p>
+          <span class="voorbeeld"><b>Voorbeeld:</b> &ldquo;Man 72 jr met pneumonie, verward, RR 85/55, ademfrequentie 32 — opname?&rdquo;</span>
+        </div>
+      </details>
+
+      <details class="kaartje">
+        <summary>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></span>
+          <span class="koptekst"><span class="titel">E-consult &amp; B1-patiëntbericht</span><span class="sub">Beoordeling voor arts + 1-klik patiëntuitleg</span></span>
+        </summary>
+        <div class="toelichting">
+          <p>Plak een geanonimiseerde patiëntvraag voor een klinische beoordeling (wat speelt er, wat adviseert de NHG-Standaard en wanneer zien op het spreekuur). Zet het advies daarna met één klik onder het antwoord om in een begrijpelijk B1-bericht in de u-vorm op basis van Thuisarts.nl.</p>
+          <span class="voorbeeld"><b>Voorbeeld:</b> Plak het bericht van de patiënt + leeftijd, relevante medicatie en allergieën.</span>
+        </div>
+      </details>
+
+      <details class="kaartje">
+        <summary>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-doc"/></svg></span>
+          <span class="koptekst"><span class="titel">Concept-verwijsbrief (HASP)</span><span class="sub">Gestructureerd uit notities · niets verzinnen</span></span>
+        </summary>
+        <div class="toelichting">
+          <p>Laat uit korte consultnotities een conceptbrief maken. Op de achtergrond gebruikt de chat automatisch de NHG/HASP-indeling (Vraagstelling, Anamnese, Onderzoek, Voorgeschiedenis, Medicatie, Allergieën, Beleid), vult &ldquo;Niet vermeld&rdquo; in bij ontbrekende gegevens en controleert dat geen enkel feit is bijverzonnen.</p>
+          <span class="voorbeeld"><b>Voorbeeld:</b> &ldquo;Schrijf een verwijsbrief voor de neuroloog: vrouw 48 jr, sinds 3 mnd wekelijks migraine…&rdquo;</span>
+        </div>
+      </details>
+
+      <details class="kaartje">
+        <summary>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-soep"/></svg></span>
+          <span class="koptekst"><span class="titel">SOEP-notitie &amp; ICPC-codering</span><span class="sub">Journaalregel met gecontroleerde ICPC-code</span></span>
+        </summary>
+        <div class="toelichting">
+          <p>Vraag bij een casus of e-consult direct om een beknopte SOEP-journaalregel of passende ICPC-code. Op de achtergrond wordt de ingebouwde ICPC-tabel meegegeven en controleert de verificatielaag of de genoemde code daadwerkelijk bestaat. Je kunt in hetzelfde gesprek ook gewoon doorvragen.</p>
+          <span class="voorbeeld"><b>Voorbeeld:</b> &ldquo;Maak hier een korte SOEP-regel met ICPC-code van.&rdquo;</span>
+        </div>
+      </details>
+
+      <details class="kaartje">
+        <summary>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-hart"/></svg></span>
+          <span class="koptekst"><span class="titel">Alarmsignalen &amp; triage-vangnet</span><span class="sub">28 NTS-regels · ABCDE &amp; 17 ingangsklachten</span></span>
+        </summary>
+        <div class="toelichting">
+          <p>Los van het taalmodel controleert een vast regelvangnet elk bericht op ABCDE-spoedsignalen en risicoverhogende context (zoals antistolling bij hoofdtrauma). Bij een patiëntcasus reikt het systeem op de achtergrond ook nog niet uitgevraagde rode vlaggen bij de herkende klacht aan.</p>
+          <span class="voorbeeld"><b>Voorbeeld:</b> Werkt automatisch mee zodra je een klacht, triage-notitie of e-consult plakt.</span>
+        </div>
+      </details>
+    </section>
+
+    <details class="harnas-uitleg">
+      <summary><svg width="14" height="14" aria-hidden="true"><use href="#i-schild"/></svg>Hoe werkt de automatische bron- en medicatiecontrole op de achtergrond?</summary>
+      <div class="uitleg-inhoud">
+        <ul>
+          <li><b>Getallen, eenheden &amp; dosis-context:</b> elk genoemd getal wordt gecontroleerd tegen bron, rekentool of invoer (inclusief omrekening zoals 0,5 g = 500 mg en 1 week = 7 dagen) én of een dosering bij het juiste middel en de juiste doelgroep (kind vs. volwassene) hoort.</li>
+          <li><b>Allergieën &amp; contra-indicaties:</b> automatische controle op allergiegroepen, 1e-keusclaims en harde contra-indicaties uit het gesprek (zoals NSAID/nitrofurantoïne/metformine bij eGFR &lt; 30, NSAID bij antistolling, zwangerschap en doxycycline onder 8 jaar) — met een 1-klik herstelknop bij afwijkingen.</li>
+          <li><b>100% lokaal &amp; geen opslag:</b> zoekindex, rekentools en taalmodel (LM Studio) draaien volledig op deze computer zonder internetverkeer of loggen van gespreksinhoud.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</div></div>
+
+<footer><div class="kolom">
+  <form class="invoer" id="invoerform">
+    <label for="tekst" class="sr-only">Stel een vraag of plak een e-consult</label>
+    <textarea id="tekst" rows="1" placeholder="Stel een vraag of plak een e-consult…"></textarea>
+    <button type="submit" id="stuur" title="Versturen" aria-label="Versturen"><svg width="18" height="18" aria-hidden="true"><use href="#i-pijl"/></svg></button>
+  </form>
+  <div class="disclaimer"><svg width="13" height="13" aria-hidden="true"><use href="#i-schild"/></svg>Concept, geen beslissing: controleer altijd zelf · geen herleidbare patiëntgegevens · niets wordt opgeslagen</div>
+</div></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const veiligeUrl = u => /^https?:\/\//i.test(u || "");
+let geschiedenis = [], bezig = false;
+
+async function leesNdjson(r, onEvent) {
+  if (!r.ok) {
+    const f = await r.json().catch(() => ({}));
+    throw new Error(f.fout || `HTTP ${r.status}`);
+  }
+  const lezer = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  while (true) {
+    const { value, done } = await lezer.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const regel = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (regel.trim()) onEvent(JSON.parse(regel));
+    }
+  }
+  if (buf.trim()) onEvent(JSON.parse(buf));
+}
+
+// eenvoudige markdown: kopjes, vet, lijsten, alinea's, bronnummers
+function opmaak(t) {
+  const regels = esc(t).split("\n"); let html = "", lijst = null;
+  const sluit = () => { if (lijst) { html += `</${lijst}>`; lijst = null; } };
+  for (const r of regels) {
+    let m;
+    if ((m = r.match(/^\s*[-*•]\s+(.*)/))) { if (lijst !== "ul") { sluit(); html += "<ul>"; lijst = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = r.match(/^\s*\d+[.)]\s+(.*)/))) { if (lijst !== "ol") { sluit(); html += "<ol>"; lijst = "ol"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = r.match(/^#{1,4}\s+(.*)/))) { sluit(); html += `<h4>${inline(m[1])}</h4>`; }
+    else if (r.trim() === "") { sluit(); }
+    else { sluit(); html += `<p>${inline(r)}</p>`; }
+  }
+  sluit(); return html;
+}
+function inline(s) {
+  return s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|\s)\*(\S.*?)\*(?=\s|$)/g, "$1<i>$2</i>")
+          .replace(/\[((?:[BR]\d+)(?:\s*,\s*[BR]\d+)*)\]/g, (_, ids) => ids.split(/\s*,\s*/).map(id => `<sup class="bron" data-id="${id}">${id}</sup>`).join(""));
+}
+
+function labelVan(soort) {
+  if (soort === "NHG-Standaard") return '<span class="label l-nhg">NHG</span>';
+  if (soort === "NHG-aanvullend") return '<span class="label l-aanv">NHG aanvullend</span>';
+  if (soort === "Farmacotherapeutisch Kompas") return '<span class="label l-fk">FK</span>';
+  if (soort === "patiëntinformatie") return '<span class="label l-pat">Thuisarts</span>';
+  return '<span class="label l-spec">richtlijn 2e lijn</span>';
+}
+
+function isOnderaan() {
+  const g = $("#gesprek");
+  return g.scrollHeight - g.scrollTop - g.clientHeight < 100;
+}
+function scrollAlsOnderaan(forceer = false) {
+  if (forceer || isOnderaan()) {
+    const g = $("#gesprek");
+    g.scrollTop = g.scrollHeight;
+  }
+}
+
+function voeg(rol, html) {
+  $("#leeg")?.remove();
+  const d = document.createElement("div");
+  d.className = "bericht " + (rol === "user" ? "ik" : "zij");
+  d.innerHTML = (rol === "user" ? "" : '<div class="avatar"><svg width="17" height="17"><use href="#i-logo"/></svg></div>') +
+                `<div class="ballon">${html}</div>`;
+  $("#berichten").appendChild(d);
+  scrollAlsOnderaan(true);
+  return d;
+}
+
+const isTouch = window.matchMedia("(pointer: coarse)").matches;
+
+function vulVoet(el, voet, e, info, tot) {
+  voet.innerHTML = voetHtml(e, info);
+  const c = e.controle;
+  if (!c.ok) {
+    const hknop = document.createElement("button");
+    hknop.className = "herstelknop";
+    hknop.textContent = "Herstel op basis van bronnen";
+    hknop.onclick = () => herstelAntwoord(el, hknop, tot, info, c.problemen);
+    voet.insertBefore(hknop, voet.querySelector(".meta"));
+  }
+  const knop = document.createElement("button");
+  knop.className = "b1knop";
+  knop.innerHTML = '<svg width="16" height="16"><use href="#i-mail"/></svg>Maak B1-bericht voor patiënt';
+  knop.onclick = () => patientBericht(el, knop, tot, info);
+  voet.appendChild(knop);
+}
+
+async function herstelAntwoord(el, knop, tot, info, problemen) {
+  if (bezig) return;
+  bezig = true; knop.disabled = true; $("#stuur").disabled = true;
+  const inhoud = el.querySelector(".inhoud"), voet = el.querySelector(".voet");
+  inhoud.innerHTML = ""; inhoud.classList.add("cursor");
+  let nieuw = "";
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ modus: "herstel", berichten: geschiedenis.slice(0, tot), info, problemen,
+                             denken: $("#denken").checked ? "" : "none" }) });
+    await leesNdjson(r, e => {
+      if (e.type === "tekst") {
+        const volg = isOnderaan();
+        nieuw += e.delta; inhoud.innerHTML = opmaak(nieuw);
+        if (volg) scrollAlsOnderaan(true);
+      } else if (e.type === "klaar") {
+        if (geschiedenis[tot - 1]?.role === "assistant") geschiedenis[tot - 1].content = nieuw;
+        vulVoet(el, voet, e, info, tot);
+        if (isOnderaan()) scrollAlsOnderaan(true);
+      } else if (e.type === "fout") throw new Error(e.fout);
+    });
+  } catch (err) {
+    inhoud.innerHTML += `<p style="color:var(--rood);font-weight:600">Fout bij herstel: ${esc(err.message)}</p>`;
+  } finally {
+    inhoud.classList.remove("cursor"); bezig = false; $("#stuur").disabled = false;
+    koppelBronnen(el);
+  }
+}
+
+async function stuur(tekst) {
+  tekst = tekst.trim(); if (!tekst || bezig) return;
+  bezig = true; $("#stuur").disabled = true; $("#tekst").value = ""; groei();
+  if (isTouch) $("#tekst").blur();
+  geschiedenis.push({ role: "user", content: tekst });
+  voeg("user", esc(tekst));
+  const el = voeg("assistant", '<div class="alarmen"></div><div class="inhoud cursor"></div><div class="voet"></div>');
+  const inhoud = el.querySelector(".inhoud"), voet = el.querySelector(".voet");
+  let antwoord = "", info = null;
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify({ berichten: geschiedenis,
+                                                                denken: $("#denken").checked ? "" : "none" }) });
+    await leesNdjson(r, e => {
+      if (e.type === "info") {
+        info = e;
+        if (e.rode_vlaggen.length) el.querySelector(".alarmen").innerHTML =
+          `<div class="alarm"><svg width="18" height="18"><use href="#i-alarm"/></svg>Mogelijk alarmsignaal: ${e.rode_vlaggen.map(v => esc(v.label)).join(", ")}</div>`;
+      } else if (e.type === "tekst") {
+        const volg = isOnderaan();
+        antwoord += e.delta; inhoud.innerHTML = opmaak(antwoord);
+        if (volg) scrollAlsOnderaan(true);
+      } else if (e.type === "klaar") {
+        vulVoet(el, voet, e, info, geschiedenis.length + 1);
+        if (isOnderaan()) scrollAlsOnderaan(true);
+      } else if (e.type === "fout") {
+        throw new Error(e.fout);
+      }
+    });
+    geschiedenis.push({ role: "assistant", content: antwoord });
+  } catch (err) {
+    inhoud.innerHTML += `<p style="color:var(--rood);font-weight:600">Fout: ${esc(err.message)}</p>`;
+    geschiedenis.pop();
+  } finally {
+    inhoud.classList.remove("cursor"); bezig = false; $("#stuur").disabled = false;
+    if (!isTouch) $("#tekst").focus();
+    koppelBronnen(el);
+  }
+}
+
+async function patientBericht(arts, knop, tot, info) {
+  if (bezig) return;
+  bezig = true; knop.disabled = true; $("#stuur").disabled = true;
+  const p = document.createElement("div"); p.className = "bericht zij patient";
+  p.innerHTML = `<div class="ballon"><div class="kop"><svg width="16" height="16"><use href="#i-mail"/></svg>Bericht aan patiënt <em>B1</em><em>concept · wordt niet verstuurd</em></div>
+    <div class="inhoud cursor"></div><div class="voet"></div></div>`;
+  arts.after(p); p.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  const inhoud = p.querySelector(".inhoud"), voet = p.querySelector(".voet");
+  let tekst = "";
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ modus: "patient", berichten: geschiedenis.slice(0, tot), info,
+                             denken: $("#denken").checked ? "" : "none" }) });
+    await leesNdjson(r, e => {
+      if (e.type === "tekst") { tekst += e.delta; inhoud.innerHTML = opmaak(tekst.replace(/<\/?bericht>/g, "").trim()); }
+      else if (e.type === "klaar") {
+        const c = e.controle;
+        voet.innerHTML = (c.ok ? `<span class="controle ok">✓ Geen nieuwe getallen of middelen t.o.v. uw antwoord</span>`
+                               : `<span class="controle fout">⚠ Controleer: ${c.problemen.map(x => esc(x.detail)).join("; ")}</span>`) +
+          `<span class="meta">${e.woorden} woorden · ${e.tijd_s} s</span><span class="acties"><button onclick="kopieer(this)">kopieer</button></span>`;
+      } else if (e.type === "fout") throw new Error(e.fout);
+    });
+  } catch (err) {
+    inhoud.innerHTML += `<p style="color:var(--rood);font-weight:600">Fout: ${esc(err.message)}</p>`;
+  } finally {
+    inhoud.classList.remove("cursor"); bezig = false; knop.disabled = false; knop.innerHTML = '<svg width="16" height="16"><use href="#i-mail"/></svg>Opnieuw maken';
+    $("#stuur").disabled = false;
+  }
+}
+
+function voetHtml(e, info) {
+  const c = e.controle;
+  let h = c.ok ? `<span class="controle ok">✓ Getallen en middelen gecontroleerd tegen de bronnen</span>`
+               : `<span class="controle fout">⚠ Controleer: ${c.problemen.map(p => esc(p.detail)).join("; ")}</span>`;
+  h += `<span class="meta">${e.tijd_s} s</span><span class="acties"><button onclick="kopieer(this)">kopieer</button></span>`;
+  const bronnen = info?.bronnen || [], fk = info?.fk_links || [], rek = (info?.berekeningen || []).filter(r => r.uitkomst || r.fout);
+  if (bronnen.length || rek.length || fk.length) {
+    let rNr = 0;
+    h += `<details><summary>Bronnen (${bronnen.length}${rek.length ? " + " + rek.length + " berekening" : ""}${fk.length ? " + FK" : ""})</summary>` +
+      bronnen.map(b => `<div class="bronitem" data-bron="${b.id}"><b>${b.id}</b> ${labelVan(b.soort)}
+        ${veiligeUrl(b.url) ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.standaard)}</a>` : esc(b.standaard)} – ${esc(b.onderwerp)}
+        <span style="color:var(--zacht)">(${esc(b.versie)})</span><br>${esc(b.tekst)}</div>`).join("") +
+      rek.map(r => {
+        const extra = (r.bron ? `<div style="color:var(--zacht);font-size:12px">Bron: ${esc(r.bron)}</div>` : "") +
+          (r.waarschuwingen?.length ? `<div style="color:#9a3412;font-size:12px">Let op: ${r.waarschuwingen.map(esc).join(" ")}</div>` : "");
+        if (r.uitkomst) {
+          const rid = `R${++rNr}`;
+          return `<div class="bronitem" data-bron="${rid}"><b>${rid}</b> rekentool ${esc(r.tool)}: ${esc(r.uitkomst)}${extra}</div>`;
+        }
+        return `<div class="bronitem">rekentool ${esc(r.tool)}: ${esc(r.fout)}${extra}</div>`;
+      }).join("") +
+      (fk.length ? `<div class="fk-links"><b>Farmacotherapeutisch Kompas:</b> ` +
+        fk.filter(l => veiligeUrl(l.url)).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.titel)}</a>`).join("") + `</div>` : "") +
+      `</details>`;
+  }
+  return h;
+}
+
+function koppelBronnen(el) {
+  el.querySelectorAll("sup.bron").forEach(s => s.onclick = () => {
+    const d = el.querySelector("details"); if (!d) return; d.open = true;
+    el.querySelectorAll(".bronitem").forEach(b => b.classList.toggle("licht", b.dataset.bron === s.dataset.id));
+    el.querySelector(`.bronitem[data-bron="${s.dataset.id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+}
+
+async function kopieer(knop) {
+  const kloon = knop.closest(".ballon").querySelector(".inhoud").cloneNode(true);
+  kloon.querySelectorAll("sup.bron").forEach(n => n.remove());
+  const tekst = kloon.innerText.replace(/ +/g, " ").trim();
+  try {
+    await navigator.clipboard.writeText(tekst);
+    knop.textContent = "gekopieerd";
+    setTimeout(() => knop.textContent = "kopieer", 1500);
+  } catch {
+    knop.textContent = "mislukt";
+    setTimeout(() => knop.textContent = "kopieer", 1500);
+  }
+}
+
+const gebruiktFieldSizing = CSS.supports("field-sizing", "content");
+function groei() {
+  if (gebruiktFieldSizing) return;
+  const t = $("#tekst"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 220) + "px";
+}
+$("#tekst").enterKeyHint = isTouch ? "enter" : "send";
+$("#tekst").addEventListener("input", groei);
+$("#tekst").addEventListener("keydown", e => {
+  if (!isTouch && e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (e.isComposing || e.keyCode === 229) return;
+    $("#invoerform").requestSubmit();
+  }
+});
+$("#invoerform").addEventListener("submit", e => { e.preventDefault(); stuur($("#tekst").value); });
+$("#nieuw").onclick = () => location.reload();
+
+fetch("/api/status").then(r => r.json()).then(s => {
+  if (!s.bereikbaar) voeg("assistant", '<p style="color:var(--rood);font-weight:600">LM Studio is niet bereikbaar op 127.0.0.1:1234. Start LM Studio en laad het model.</p>');
+});
+if (!isTouch) $("#tekst").focus();
+</script>
+</body>
+</html>

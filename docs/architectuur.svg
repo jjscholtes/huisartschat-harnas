@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 368" width="860" height="368" role="img" aria-label="Architectuurdiagram van HuisartsChat">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748b" />
+    </marker>
+    <style>
+      .f { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <!-- Achtergrond (hoog contrast op zowel GitHub light als dark mode) -->
+  <rect x="0" y="0" width="860" height="368" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+
+  <!-- Kop + legenda -->
+  <text x="20" y="29" class="f" font-size="13" font-weight="700" fill="#0f172a">Architectuur HuisartsChat · 100% lokaal veiligheidsharnas</text>
+  <rect x="526" y="18" width="10" height="10" rx="2" fill="#0284c7" />
+  <text x="541" y="27" class="f" font-size="11.5" fill="#475569">Verzoek &amp; UI</text>
+  <rect x="626" y="18" width="10" height="10" rx="2" fill="#d97706" />
+  <text x="641" y="27" class="f" font-size="11.5" fill="#475569">Deterministisch</text>
+  <rect x="738" y="18" width="10" height="10" rx="2" fill="#0d9488" />
+  <text x="753" y="27" class="f" font-size="11.5" fill="#475569">Kennis &amp; LM Studio</text>
+  <line x1="20" y1="40" x2="840" y2="40" stroke="#e2e8f0" stroke-width="1" />
+
+  <!-- Bidirectionele hoofdverbindingen -->
+  <g stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arrow)" marker-start="url(#arrow)">
+    <line x1="204" y1="100" x2="224" y2="100" />
+    <line x1="404" y1="100" x2="424" y2="100" />
+    <line x1="618" y1="100" x2="640" y2="100" />
+    <line x1="484" y1="149" x2="484" y2="195" />
+    <line x1="736" y1="149" x2="736" y2="195" />
+  </g>
+
+  <!-- Gestippelde deterministische aansturing vanuit Orchestrator -->
+  <g stroke="#64748b" stroke-width="1.4" fill="none" stroke-dasharray="4 3" marker-end="url(#arrow)">
+    <path d="M 448 146 L 448 174 L 111 174 L 111 196" />
+    <path d="M 426 118 L 414 118 L 414 235 L 402 235" />
+    <path d="M 414 235 L 414 322 L 402 322" />
+  </g>
+
+  <!-- Pijllabels -->
+  <text x="522" y="177" text-anchor="middle" class="f" font-size="11.5" fill="#475569">[B..] + FK</text>
+  <text x="769" y="177" text-anchor="middle" class="f" font-size="11.5" fill="#475569">bge-m3</text>
+
+  <!-- 1. Browser & UI -->
+  <g>
+    <rect x="20" y="54" width="181" height="92" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6" />
+    <rect x="20" y="54" width="181" height="25" rx="10" fill="#e0f2fe" />
+    <text x="32" y="71" class="f" font-size="12" font-weight="700" fill="#0f172a">1. Browser &amp; UI</text>
+    <text x="32" y="95" class="f" font-size="12" font-weight="600" fill="#0369a1">static/chat.html</text>
+    <text x="32" y="113" class="f" font-size="11.5" fill="#475569">Één chatscherm · mobiel</text>
+    <text x="32" y="131" class="f" font-size="11.5" fill="#475569">B1-bericht · 1-klik herstel</text>
+  </g>
+
+  <!-- 2. Lokale Server -->
+  <g>
+    <rect x="227" y="54" width="174" height="92" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6" />
+    <rect x="227" y="54" width="174" height="25" rx="10" fill="#e0f2fe" />
+    <text x="239" y="71" class="f" font-size="12" font-weight="700" fill="#0f172a">2. Lokale Server</text>
+    <text x="239" y="95" class="f" font-size="12" font-weight="600" fill="#0369a1">app.py (:8765 / --lan)</text>
+    <text x="239" y="113" class="f" font-size="11.5" fill="#475569">Host/Origin check (403)</text>
+    <text x="239" y="131" class="f" font-size="11.5" fill="#475569">NDJSON · logt geen tekst</text>
+  </g>
+
+  <!-- 3. Orchestrator -->
+  <g>
+    <rect x="427" y="54" width="188" height="92" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+    <rect x="427" y="54" width="188" height="25" rx="10" fill="#dbeafe" />
+    <text x="439" y="71" class="f" font-size="12" font-weight="700" fill="#0f172a">3. Orchestrator</text>
+    <text x="439" y="95" class="f" font-size="12" font-weight="600" fill="#1d4ed8">chat.py / taken.py</text>
+    <text x="439" y="113" class="f" font-size="11.5" fill="#475569">Vaste stappen &amp; rangorde</text>
+    <text x="439" y="131" class="f" font-size="11.5" fill="#475569">Auto: HASP · ICPC · vangnet</text>
+  </g>
+
+  <!-- 5. LM Studio -->
+  <g>
+    <rect x="643" y="54" width="197" height="92" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.6" />
+    <rect x="643" y="54" width="197" height="25" rx="10" fill="#ccfbf1" />
+    <text x="655" y="71" class="f" font-size="12" font-weight="700" fill="#0f172a">5. LM Studio (lokaal)</text>
+    <text x="655" y="95" class="f" font-size="12" font-weight="600" fill="#0f766e">llm.py → 127.0.0.1:1234</text>
+    <text x="655" y="113" class="f" font-size="11.5" fill="#475569">medgemma-2-26b-a4b-it</text>
+    <text x="655" y="131" class="f" font-size="11.5" fill="#475569">bge-m3 · geen internet</text>
+  </g>
+
+  <!-- Deterministisch: Rode vlaggen & Triage -->
+  <g>
+    <rect x="20" y="198" width="182" height="74" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.6" />
+    <text x="32" y="219" class="f" font-size="12" font-weight="700" fill="#dc2626">Rode vlaggen &amp; Triage</text>
+    <text x="32" y="238" class="f" font-size="11.5" fill="#0f172a">28 NTS-regels · 17 klachten</text>
+    <text x="32" y="256" class="f" font-size="11.5" fill="#475569">ABCDE · context · vangnet</text>
+  </g>
+
+  <!-- Deterministisch: Rekentools -->
+  <g>
+    <rect x="216" y="198" width="184" height="74" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.6" />
+    <text x="228" y="219" class="f" font-size="12" font-weight="700" fill="#b45309">Rekentools (buiten LLM)</text>
+    <text x="228" y="238" class="f" font-size="11.5" fill="#0f172a">rekentools.py (16 tools)</text>
+    <text x="228" y="256" class="f" font-size="11.5" fill="#475569">Oudega · YEARS · KDIGO · ml</text>
+  </g>
+
+  <!-- Deterministisch: Verificatie & ICPC -->
+  <g>
+    <rect x="20" y="286" width="380" height="68" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.6" />
+    <text x="32" y="307" class="f" font-size="12" font-weight="700" fill="#15803d">Controleur &amp; ICPC-validatie</text>
+    <text x="32" y="325" class="f" font-size="11.5" fill="#0f172a">verificatie.py + icpc.json (82 codes)</text>
+    <text x="32" y="343" class="f" font-size="11.5" fill="#475569">Eenheden · dosis-context · contra-indicaties · allergieën</text>
+  </g>
+
+  <!-- 4. Hybride Kennislaag -->
+  <g>
+    <rect x="427" y="198" width="413" height="156" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.6" />
+    <rect x="427" y="198" width="413" height="26" rx="10" fill="#ccfbf1" />
+    <text x="439" y="216" class="f" font-size="12" font-weight="700" fill="#0f172a">4. Hybride Kennislaag · kennis.py + importeer_nhg.py</text>
+    <text x="439" y="242" class="f" font-size="11.5" fill="#0f172a">BM25 + bge-m3 (RRF) · tabel-aanvulling · slimme terugval</text>
+    <text x="439" y="260" class="f" font-size="11.5" fill="#475569">Eigen lokale bronnen inladen (niet meegeleverd op GitHub)</text>
+
+    <rect x="439" y="274" width="124" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="501" y="292" text-anchor="middle" class="f" font-size="11.5" fill="#0f172a">1. NHG-Standaard</text>
+
+    <rect x="571" y="274" width="126" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="634" y="292" text-anchor="middle" class="f" font-size="11.5" fill="#0f172a">2. LESA / LTA</text>
+
+    <rect x="705" y="274" width="123" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="766" y="292" text-anchor="middle" class="f" font-size="11.5" fill="#0f172a">3. Kompas (FK)</text>
+
+    <rect x="439" y="310" width="189" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="533" y="328" text-anchor="middle" class="f" font-size="11.5" fill="#0f172a">Thuisarts · patiëntuitleg</text>
+
+    <rect x="636" y="310" width="192" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="732" y="328" text-anchor="middle" class="f" font-size="11.5" fill="#0f172a">2e lijn · alleen terugval</text>
+  </g>
+</svg>

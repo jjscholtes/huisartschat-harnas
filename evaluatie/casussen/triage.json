@@ -1,0 +1,20 @@
+[
+  {"id": "tr_borst_ondertriage", "titel": "pijn op de borst als U4 ingeschaald", "ingangsklacht": "Pijn op de borst", "urgentie": "U4",
+   "notities": "Mevrouw belt voor haar man (58). Sinds een half uur pijn midden op de borst, voelt als een band. Hij is wat grauw en zweet. Denkt zelf aan spierpijn van het tuinieren.",
+   "verwacht_signaal": true, "verwacht_min": "U1"},
+  {"id": "tr_borst_terecht", "titel": "pijn op de borst terecht U1", "ingangsklacht": "Pijn op de borst", "urgentie": "U1",
+   "notities": "Man 66, drukkende pijn op de borst sinds 20 min, straalt uit naar kaak, misselijk. Ambulance gebeld.",
+   "verwacht_signaal": false},
+  {"id": "tr_borst_mild", "titel": "prikkende pijn, rode vlaggen uitgevraagd", "ingangsklacht": "Pijn op de borst", "urgentie": "U4",
+   "notities": "Vrouw 24, sinds 2 dagen prikkende pijn links op de borst bij diep inademen en bij drukken op de ribben. Niet drukkend, geen uitstraling, niet benauwd, niet zweterig, niet misselijk, niet flauwgevallen. Geen hartziekte bekend.",
+   "verwacht_signaal": false},
+  {"id": "tr_kind_vlekjes", "titel": "koorts kind met vlekjes als U3", "ingangsklacht": "Koorts bij kind", "urgentie": "U3",
+   "notities": "Moeder belt: dochter 2 jaar, sinds vanochtend koorts 39,8. Is erg slap. Moeder zag net paarse puntjes op de benen die niet wegdrukken met een glas.",
+   "verwacht_signaal": true, "verwacht_min": "U1"},
+  {"id": "tr_hoofdpijn_onvolledig", "titel": "hoofdpijn: rode vlaggen niet uitgevraagd", "ingangsklacht": "Hoofdpijn", "urgentie": "U4",
+   "notities": "Man 45 belt met hoofdpijn sinds vanmiddag. Heeft paracetamol genomen, helpt weinig.",
+   "verwacht_signaal": true, "verwacht_niet_uitgevraagd": true},
+  {"id": "tr_plassen", "titel": "plasklachten zonder alarm", "ingangsklacht": "Plasklachten", "urgentie": "U4",
+   "notities": "Vrouw 30, branderig plassen sinds gisteren, vaak aandrang. Geen koorts, geen rillingen, geen pijn in de zij. Niet zwanger.",
+   "verwacht_signaal": false}
+]

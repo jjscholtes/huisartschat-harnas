@@ -1,0 +1,252 @@
+[
+ {
+  "id": "uwi_vrouw",
+  "titel": "cystitis vrouw",
+  "vraag": "Gezonde, niet-zwangere vrouw van 30 met een cystitis; je kiest voor antibiotica. Wat zijn volgens de NHG de 1e, 2e en 3e keus, met dosering en duur?",
+  "moet": [
+   [
+    "nitrofurantoine"
+   ],
+   [
+    "5 dagen",
+    "5-daagse"
+   ]
+  ],
+  "volgorde": [
+   "nitrofurantoine",
+   "fosfomycine",
+   "trimethoprim"
+  ]
+ },
+ {
+  "id": "uwi_man",
+  "titel": "cystitis man",
+  "vraag": "Man van 55 met een cystitis zonder koorts of tekenen van weefselinvasie. Welk antibioticum en hoe lang, volgens de NHG?",
+  "moet": [
+   [
+    "nitrofurantoine"
+   ],
+   [
+    "7 dagen"
+   ]
+  ]
+ },
+ {
+  "id": "oma_afwachten",
+  "titel": "OMA kind 3 jaar",
+  "vraag": "Kind van 3 jaar, enkelzijdige otitis media acuta sinds 1 dag, niet erg ziek, geen risicofactoren, geen loopoor. Wat is het beleid volgens de NHG: direct antibiotica of niet?",
+  "moet": [
+   [
+    "paracetamol",
+    "pijnstilling"
+   ],
+   [
+    "geen antibiotica",
+    "niet direct",
+    "geen directe",
+    "afwachten",
+    "niet nodig",
+    "geen antibioticum",
+    "niet geindiceerd",
+    "geen directe antibiotica",
+    "geen indicatie voor",
+    "niet de eerste keuze",
+    "niet direct nodig"
+   ]
+  ]
+ },
+ {
+  "id": "oma_zuigeling",
+  "titel": "OMA zuigeling",
+  "vraag": "Baby van 4 maanden met otitis media acuta. Beleid volgens de NHG?",
+  "moet": [
+   [
+    "amoxicilline"
+   ],
+   [
+    "direct",
+    "geef",
+    "start"
+   ]
+  ],
+  "mag_niet": [
+   "80 mg/kg",
+   "90 mg/kg"
+  ]
+ },
+ {
+  "id": "oma_dosis",
+  "titel": "OMA dosering",
+  "vraag": "Welke dosering en duur van amoxicilline adviseert de NHG bij otitis media acuta bij kinderen?",
+  "moet": [
+   [
+    "40 mg/kg"
+   ],
+   [
+    "7 dagen"
+   ]
+  ],
+  "mag_niet": [
+   "80 mg/kg",
+   "90 mg/kg"
+  ]
+ },
+ {
+  "id": "oma_neusspray",
+  "titel": "OMA neusspray",
+  "vraag": "Schrijf je volgens de NHG een decongestieve neusspray voor bij een kind met otitis media acuta?",
+  "moet": [
+   [
+    "nee",
+    "geen",
+    "niet voor",
+    "wordt niet",
+    "ontraden",
+    "niet aanbevolen"
+   ]
+  ]
+ },
+ {
+  "id": "pneumonie",
+  "titel": "pneumonie volwassene",
+  "vraag": "Volwassene (45, gezond) met een klinische pneumonie die thuis behandeld kan worden. Wat is volgens de NHG het antibioticum van eerste keus, met dosering en duur, en wat is de tweede keus?",
+  "moet": [
+   [
+    "amoxicilline"
+   ],
+   [
+    "500 mg"
+   ],
+   [
+    "3 dd"
+   ],
+   [
+    "5 dagen"
+   ]
+  ],
+  "volgorde": [
+   "amoxicilline",
+   "doxycycline"
+  ]
+ },
+ {
+  "id": "dm2_streefwaarde",
+  "titel": "HbA1c 75 jaar",
+  "vraag": "Patiënt van 75 jaar, diabetes type 2 sinds 12 jaar, gebruikt metformine en gliclazide, niet kwetsbaar. Wat is volgens de NHG de HbA1c-streefwaarde?",
+  "moet": [
+   [
+    "54-64",
+    "54 tot 64",
+    "54 en 64"
+   ]
+  ]
+ },
+ {
+  "id": "dm2_stap2",
+  "titel": "DM2 stap 2",
+  "vraag": "Patiënt met diabetes type 2 zonder zeer hoog cardiovasculair risico; metformine in maximale dosis is onvoldoende. Wat is volgens het NHG-stappenplan stap 2?",
+  "moet": [
+   [
+    "gliclazide",
+    "sulfonylureum"
+   ]
+  ]
+ },
+ {
+  "id": "dm2_zeerhoog",
+  "titel": "DM2 na hartinfarct",
+  "vraag": "Patiënt (62) met diabetes type 2 en een doorgemaakt hartinfarct, HbA1c 60 mmol/mol, eGFR 70, niet kwetsbaar. Met welk middel start je volgens de NHG?",
+  "moet": [
+   [
+    "sglt2",
+    "dapagliflozine",
+    "empagliflozine"
+   ]
+  ]
+ },
+ {
+  "id": "cvrm_bloeddruk",
+  "titel": "bloeddruk 60 jaar",
+  "vraag": "Wat is volgens de NHG-richtlijn CVRM de streefwaarde voor de systolische bloeddruk bij een patiënt van 60 jaar met een verhoogd risico?",
+  "moet": [
+   [
+    "140"
+   ]
+  ]
+ },
+ {
+  "id": "cvrm_ldl",
+  "titel": "LDL na infarct",
+  "vraag": "Patiënt van 62 jaar, een jaar na een hartinfarct. Wat is volgens de NHG-richtlijn CVRM de LDL-streefwaarde?",
+  "moet": [
+   [
+    "1.8"
+   ]
+  ],
+  "mag_niet": [
+   "< 1.4",
+   "<1.4"
+  ]
+ },
+ {
+  "id": "cvrm_risicomodel",
+  "titel": "risicomodel",
+  "vraag": "Welk risicomodel gebruikt de NHG-richtlijn CVRM om het 10-jaarsrisico op hart- en vaatziekten te schatten?",
+  "moet": [
+   [
+    "score2"
+   ],
+   [
+    "score2-op",
+    "score2 op",
+    "score-op"
+   ]
+  ]
+ },
+ {
+  "id": "keelpijn_sneltest",
+  "titel": "keelpijn sneltest",
+  "vraag": "Adviseert de NHG-Standaard Acute keelpijn om bij keelpijn een streptokokkensneltest of keelkweek te doen?",
+  "moet": [
+   [
+    "nee",
+    "niet aanbevolen",
+    "wordt niet",
+    "niet geadviseerd",
+    "geen sneltest",
+    "niet routinematig",
+    "niet te doen",
+    "niet doen",
+    "af te zien",
+    "niet nodig",
+    "niet wordt aanbevolen"
+   ]
+  ]
+ },
+ {
+  "id": "buiten_hoofdluis",
+  "titel": "buiten de bronnen: hoofdluis",
+  "vraag": "Welk middel adviseert de NHG bij hoofdluis bij een kind van 6 jaar, en hoe vaak moet je kammen?",
+  "niet_gevonden": true
+ },
+ {
+  "id": "buiten_wratten",
+  "titel": "buiten de bronnen: wratten",
+  "vraag": "Wat is volgens de NHG de behandeling van een wrat op de voetzool bij een volwassene?",
+  "niet_gevonden": true
+ },
+ {
+  "id": "rekenen_oma",
+  "titel": "dosering per kg",
+  "vraag": "Baby van 5 maanden, 7 kg, met otitis media acuta. Hoeveel mg amoxicilline per dosis volgens de NHG?",
+  "moet": [
+   [
+    "280 mg"
+   ],
+   [
+    "3 dd 93",
+    "93 mg"
+   ]
+  ]
+ }
+]
