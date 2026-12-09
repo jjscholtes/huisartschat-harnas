@@ -96,7 +96,7 @@ def chat(messages, schema=None, model=None, max_tokens=2000, temperature=0.0, ti
         try:
             return parse_json(content)
         except (RuntimeError, json.JSONDecodeError):
-            if poging == 2:
+            if poging == 2 or max_tokens <= 400:
                 raise RuntimeError(f"Model gaf geen geldige JSON (finish_reason={keuze.get('finish_reason')}): {content[:200]}")
             body["max_tokens"] = int(max_tokens * 1.5)  # rem op herhaallussen
 

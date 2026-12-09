@@ -403,6 +403,23 @@ class TestRekentools(unittest.TestCase):
         fouten = taken.rekenfouten_tekst(rek_lijst)
         self.assertIn("bmi: lengte_cm ontbreekt", fouten)
 
+    def test_per_tool_schemas_kandidaten_en_analyse_fallback(self):
+        self.assertEqual(set(rekentools.TOOL_SCHEMAS), set(rekentools.TOOLS))
+        self.assertIn("ckd_epi_2021", rekentools.kandidaat_tools("Bereken eGFR bij creatinine 160"))
+        self.assertEqual(rekentools.kandidaat_tools("QT 480 ms bij hartslag 110"), ["qtc"])
+        self.assertEqual(rekentools.kandidaat_tools("Wat is eerste keus bij cystitis?"), [])
+
+        schema_een = rekentools.analyse_schema(["qtc"])
+        self.assertEqual(schema_een["properties"]["berekeningen"]["items"]["properties"]["tool"]["enum"], ["qtc"])
+        self.assertFalse(schema_een["properties"]["berekeningen"]["items"]["properties"]["invoer"]["additionalProperties"])
+        schema_leeg = rekentools.analyse_schema([])
+        self.assertEqual(schema_leeg["properties"]["berekeningen"]["maxItems"], 0)
+
+        with mock.patch.object(llm, "chat", side_effect=RuntimeError("timeout")):
+            res = taken.analyse("Bereken eGFR bij creatinine 160", "test-model")
+        self.assertEqual(res["berekeningen"], [])
+        self.assertIn("timeout", res["fout"])
+
 
 class TestKennis(unittest.TestCase):
     def test_lege_paden_en_soortfilter(self):

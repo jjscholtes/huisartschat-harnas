@@ -77,37 +77,37 @@ def _bronnen_json(hits):
 
 # ---- stap: analyse (zoektermen + benodigde berekeningen) ---------------------
 
-ANALYSE_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "samenvatting": {"type": "string"},
-        "zoektermen": {"type": "array", "items": {"type": "string"}},
-        "berekeningen": {"type": "array", "items": {
-            "type": "object",
-            "properties": {"tool": {"type": "string", "enum": list(rekentools.TOOLS)}, "invoer": {"type": "object"}},
-            "required": ["tool", "invoer"]}},
-    },
-    "required": ["samenvatting", "zoektermen", "berekeningen"],
-}
+ANALYSE_SCHEMA = rekentools.analyse_schema()
 
 
 def analyse(tekst, model, voorlopige_hits=(), denken=None):
-    bronnen = _bronblok(list(voorlopige_hits), []) if voorlopige_hits else "(nog geen)"
+    kandidaten = rekentools.kandidaat_tools(tekst) if REKEN_HINT.search(tekst or "") else []
+    schema = rekentools.analyse_schema(kandidaten)
+    # Alleen dosering_per_kg heeft richtlijnwaarden (bv. mg/kg/dag) uit de voorlopige bronnen nodig;
+    # bij overige scores/formules staan alle waarden al in de invoer (kortere, snellere prompt).
+    gebruik_bronnen = bool(voorlopige_hits and "dosering_per_kg" in kandidaten)
+    bronnen = _bronblok(list(voorlopige_hits)[:2], []) if gebruik_bronnen else "(niet nodig)"
+    toolblok = rekentools.beschrijving(kandidaten) if kandidaten else "(geen berekening nodig)"
     prompt = (
-        "Analyseer de invoer voor het opzoeken in de NHG-Standaarden.\n"
-        "- samenvatting: één zin.\n"
-        "- zoektermen: 3-6 Nederlandse vaktermen en synoniemen (bv. 'otitis media acuta', 'cystitis', 'pneumonie').\n"
-        "- berekeningen: nodig als de vraag om een uitkomst of score vraagt die je moet uitrekenen "
-        "(dosis/suspensie per kg, nierfunctie/KDIGO, HbA1c, LDL, QTc, BMI, CHA2DS2-VASc, CRB-65/CURB-65, "
-        "eerstelijns DVT Oudega, YEARS longembolie, jicht Janssens, TIS eczeem, lab-eenheden omrekenen). "
-        "Gebruik bij verdenking DVT in de huisartsenpraktijk bij voorkeur dvt_oudega (NHG). Geef alleen "
-        "patiëntwaarden door die expliciet in de invoer of bronnen staan; verzin geen metingen en reken nooit zelf. "
-        "Beschikbare tools:\n"
-        f"{rekentools.beschrijving()}\nGeen berekening nodig: lege lijst.\n\n"
+        "Analyseer de invoer kort voor het opzoeken in de NHG-Standaarden.\n"
+        "- samenvatting: één korte zin.\n"
+        "- zoektermen: 2-5 Nederlandse vaktermen (bv. 'otitis media acuta', 'cystitis', 'pneumonie').\n"
+        "- berekeningen: vul alleen een tool in als de vraag om een berekening/score vraagt en gebruik "
+        "uitsluitend waarden die expliciet in de invoer (of bronnen bij mg/kg) staan. Verzin geen metingen.\n"
+        f"Tools:\n{toolblok}\n\n"
         f"Voorlopige bronnen:\n{bronnen}\n\n{_invoer(tekst)}"
     )
-    return llm.chat([{"role": "system", "content": SYSTEEM}, {"role": "user", "content": prompt}],
-                    schema=ANALYSE_SCHEMA, model=model, denken=denken)
+    try:
+        return llm.chat(
+            [{"role": "system", "content": SYSTEEM}, {"role": "user", "content": prompt}],
+            schema=schema,
+            model=model,
+            max_tokens=350,
+            timeout=30,
+            denken="none",
+        )
+    except Exception as e:  # noqa: BLE001
+        return {"samenvatting": "", "zoektermen": [], "berekeningen": [], "fout": str(e)}
 
 
 REKEN_HINT = re.compile(

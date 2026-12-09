@@ -6,6 +6,7 @@ de gebruikte invoer en 'bron' (plus eventuele 'waarschuwingen').
 
 import inspect
 import math
+import re
 
 UMOL_PER_MGDL = 88.42
 
@@ -744,8 +745,168 @@ TOOLS = {
 }
 
 
-def beschrijving():
-    return "\n".join(f"- {naam}({params})" for naam, (_, params, _) in TOOLS.items())
+_NUM = {"type": "number"}
+_OPT_NUM = {"type": ["number", "null"]}
+_INT = {"type": "integer"}
+_BOOL = {"type": "boolean"}
+_GESLACHT = {"type": "string", "enum": ["man", "vrouw"]}
+_OPT_GESLACHT = {"type": ["string", "null"], "enum": ["man", "vrouw", None]}
+_CREAT_EENH = {"type": "string", "enum": ["umol/l", "mg/dl"]}
+
+
+def _obj(props, req):
+    return {"type": "object", "properties": props, "required": list(req), "additionalProperties": False}
+
+
+TOOL_SCHEMAS = {
+    "cockcroft_gault": _obj(
+        {"leeftijd": _NUM, "gewicht_kg": _NUM, "creatinine": _NUM, "geslacht": _GESLACHT,
+         "eenheid": _CREAT_EENH, "lengte_cm": _OPT_NUM},
+        ["leeftijd", "gewicht_kg", "creatinine", "geslacht"],
+    ),
+    "ckd_epi_2021": _obj(
+        {"leeftijd": _NUM, "creatinine": _NUM, "geslacht": _GESLACHT, "eenheid": _CREAT_EENH},
+        ["leeftijd", "creatinine", "geslacht"],
+    ),
+    "hba1c_omrekenen": _obj(
+        {"waarde": _NUM, "eenheid": {"type": "string", "enum": ["%", "mmol/mol"]}},
+        ["waarde", "eenheid"],
+    ),
+    "ldl_friedewald": _obj(
+        {"totaal_cholesterol": _NUM, "hdl": _NUM, "triglyceriden": _NUM},
+        ["totaal_cholesterol", "hdl", "triglyceriden"],
+    ),
+    "qtc": _obj(
+        {"qt_ms": _NUM, "hartslag": _NUM, "geslacht": _OPT_GESLACHT},
+        ["qt_ms", "hartslag"],
+    ),
+    "dosering_per_kg": _obj(
+        {"gewicht_kg": _NUM, "mg_per_kg_per_dag": _NUM, "doses_per_dag": _INT,
+         "max_mg_per_dag": _OPT_NUM, "concentratie_mg_per_ml": _OPT_NUM},
+        ["gewicht_kg", "mg_per_kg_per_dag", "doses_per_dag"],
+    ),
+    "bmi": _obj(
+        {"gewicht_kg": _NUM, "lengte_cm": _NUM, "leeftijd": _OPT_NUM},
+        ["gewicht_kg", "lengte_cm"],
+    ),
+    "cha2ds2_vasc": _obj(
+        {"leeftijd": _NUM, "geslacht": _GESLACHT, "hartfalen": _BOOL, "hypertensie": _BOOL,
+         "diabetes": _BOOL, "cva_tia": _BOOL, "vaatziekte": _BOOL},
+        ["leeftijd", "geslacht"],
+    ),
+    "curb65": _obj(
+        {"leeftijd": _NUM, "verwardheid": _BOOL, "ademfrequentie": _OPT_NUM,
+         "systolisch": _OPT_NUM, "diastolisch": _OPT_NUM, "ureum_mmol": _OPT_NUM},
+        ["leeftijd"],
+    ),
+    "dvt_oudega": _obj(
+        {"geslacht": _GESLACHT, "oestrogeen_of_prikpil": _BOOL, "maligniteit": _BOOL,
+         "operatie_laatste_maand": _BOOL, "geen_been_trauma": _BOOL,
+         "uitgezette_venen": _BOOL, "kuitverschil_3cm": _BOOL},
+        ["geslacht"],
+    ),
+    "wells_dvt": _obj(
+        {"actieve_maligniteit": _BOOL, "immobilisatie": _BOOL, "bedrust_of_operatie": _BOOL,
+         "pijn_diep_veneustraject": _BOOL, "gezwollen_been": _BOOL, "kuitverschil_3cm": _BOOL,
+         "pitting_oedeem": _BOOL, "collaterale_venen": _BOOL, "eerdere_dvt": _BOOL,
+         "alternatieve_diagnose": _BOOL},
+        [],
+    ),
+    "years_longembolie": _obj(
+        {"tekenen_dvt": _BOOL, "hemoptoe": _BOOL, "le_meest_waarschijnlijk": _BOOL,
+         "d_dimeer_ng_ml": _OPT_NUM},
+        [],
+    ),
+    "jicht_janssens": _obj(
+        {"geslacht": _GESLACHT, "eerdere_monoartritis": _BOOL, "binnen_1_dag": _BOOL,
+         "roodheid": _BOOL, "mtp1": _BOOL, "cv_voorgeschiedenis": _BOOL,
+         "urinezuur_boven_035": _BOOL, "urinezuur_mmol": _OPT_NUM},
+        ["geslacht"],
+    ),
+    "kdigo_nierschade": _obj(
+        {"egfr": _NUM, "acr_mg_mmol": _NUM},
+        ["egfr", "acr_mg_mmol"],
+    ),
+    "tis_eczeem": _obj(
+        {"roodheid": _INT, "oedeem_papels": _INT, "krabeffecten": _INT},
+        ["roodheid", "oedeem_papels", "krabeffecten"],
+    ),
+    "eenheid_omrekenen": _obj(
+        {"stof": {"type": "string", "enum": ["glucose", "cholesterol", "ldl", "hdl", "triglyceriden", "creatinine"]},
+         "waarde": _NUM, "van_eenheid": {"type": "string", "enum": ["mg/dl", "mmol/l", "umol/l"]}},
+        ["stof", "waarde", "van_eenheid"],
+    ),
+}
+
+_TOOL_PATRONEN = [
+    ("ckd_epi_2021", r"ckd-?epi|egfr|creatinine|nierfunctie"),
+    ("cockcroft_gault", r"cockcroft|creatinineklaring|\bklaring\b"),
+    ("kdigo_nierschade", r"kdigo|\bacr\b|albumine.?creatinine"),
+    ("dosering_per_kg", r"\d\s*(?:kg|kilo)|mg/kg|per dosis|suspensie|mg/ml|mg/5\s*ml|gewicht"),
+    ("dvt_oudega", r"oudega|kuitverschil|kuitomvang|trombosebeen|\bdvt\b"),
+    ("wells_dvt", r"\bwells\b"),
+    ("years_longembolie", r"\byears\b|longembolie|hemopto|d-?dimeer"),
+    ("curb65", r"curb-?65|crb-?65|(?:ademfrequentie|ademhalingsfrequentie|\baf\b|\brr\b|bloeddruk|ureum)\s*(?:van\s*|:?\s*)?\d"),
+    ("cha2ds2_vasc", r"cha2ds2|chads|(?:atriumfibrilleren|boezemfibrilleren).{0,80}(?:antistolling|score|risico|doac|hypertensie|diabetes|cva|tia)"),
+    ("qtc", r"\bqtc\b|\bqt\b"),
+    ("hba1c_omrekenen", r"hba1c|mmol/mol"),
+    ("ldl_friedewald", r"friedewald|triglycerid|\bldl\b.*\bhdl\b|\bhdl\b.*\bldl\b"),
+    ("bmi", r"\bbmi\b|lengte.*\bcm\b|\bcm\b.*\bkg\b"),
+    ("jicht_janssens", r"janssens|mtp-?1|urinezuur"),
+    ("tis_eczeem", r"tis-?score|krabeffecten"),
+    ("eenheid_omrekenen", r"mg/dl|omreken"),
+]
+
+
+def kandidaat_tools(tekst, max_tools=4):
+    """Selecteer alleen de relevante rekentools voor deze vraag (houdt JSON-schema klein en snel)."""
+    t = tekst or ""
+    hits = [naam for naam, pat in _TOOL_PATRONEN if re.search(pat, t, re.I)]
+    if not hits and re.search(r"\bbereken\w*\b", t, re.I):
+        return ["dosering_per_kg", "ckd_epi_2021", "cockcroft_gault", "bmi"]
+    return hits[:max_tools]
+
+
+def analyse_schema(tool_namen=None):
+    """Bouw een compact, strikt per-tool JSON-schema voor taken.analyse()."""
+    if tool_namen is None:
+        tool_namen = list(TOOLS)
+    geldig = [n for n in tool_namen if n in TOOL_SCHEMAS]
+    if not geldig:
+        berek_schema = {"type": "array", "maxItems": 0, "items": {"type": "string"}}
+    elif len(geldig) == 1:
+        n = geldig[0]
+        berek_schema = {
+            "type": "array",
+            "maxItems": 2,
+            "items": _obj({"tool": {"type": "string", "enum": [n]}, "invoer": TOOL_SCHEMAS[n]}, ["tool", "invoer"]),
+        }
+    else:
+        berek_schema = {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+                "anyOf": [
+                    _obj({"tool": {"type": "string", "enum": [n]}, "invoer": TOOL_SCHEMAS[n]}, ["tool", "invoer"])
+                    for n in geldig
+                ]
+            },
+        }
+    return {
+        "type": "object",
+        "properties": {
+            "samenvatting": {"type": "string"},
+            "zoektermen": {"type": "array", "maxItems": 6, "items": {"type": "string"}},
+            "berekeningen": berek_schema,
+        },
+        "required": ["samenvatting", "zoektermen", "berekeningen"],
+        "additionalProperties": False,
+    }
+
+
+def beschrijving(namen=None):
+    items = [(n, TOOLS[n]) for n in namen if n in TOOLS] if namen is not None else list(TOOLS.items())
+    return "\n".join(f"- {naam}({params})" for naam, (_, params, _) in items)
 
 
 def voer_uit(naam, invoer):
