@@ -118,12 +118,12 @@ Vergelijking op 12 Nederlandse praktijkvragen (NHG 1e/2e keus, kinderdosering in
 | Configuratie | Omgeving | Score | Rekenvragen (5) | Belangrijkste observatie |
 |---|---|---:|---:|---|
 | `medgemma-2-e4b-it` zonder harnas | Lokaal (6,6 GB) | 3 / 12 | 0 / 5 | Gevaarlijke fouten (o.a. 80–90 mg/kg bij OMA, eGFR 34 i.p.v. 28) |
-| `medgemma-2-e4b-it` met harnas | Lokaal (6,6 GB) | 4 / 12 | 0 / 5 | Te klein voor betrouwbare JSON-toolanalyse (6× `finish_reason=length`) |
+| `medgemma-2-e4b-it` met harnas | Lokaal (6,6 GB) | 7–8 / 12 | 4–5 / 5 | Werkt met plain-JSON tool-fallback (4/5 exact, 1× 2dd i.p.v. 3dd); blijft kwetsbaarder voor ruisbronnen (Q08) |
 | `medgemma-2-26b-a4b-it` zonder harnas | Lokaal (19,3 GB) | 4 / 12 | 0 / 5 | Verkeerde 1e keus, nitrofurantoïne bij 38 wkn zwanger, QTc 117 ms te laag |
 | `medgemma-2-26b-a4b-it` **met harnas** | **Lokaal (19,3 GB)** | **10 / 12** | **5 / 5** | **0 gevaarlijke fouten**; 1× deels goed (Q03 retrieval), 1× eerlijk "niet in bronnen" (Q09) |
 | Claude Opus 5.5 *(deels met websearch)* | Cloud | 10 / 12 (+2 bijna) | 5 / 5 | Klinisch breedst en zonder retrieval-missers; 2× kleine NHG-duurafwijking (Q01, Q05) |
 
-Conclusie uit deze test: het harnas tilt een lokaal 26B-model van klinisch onbruikbaar (4/12) naar een betrouwbaar niveau met 0 gevaarlijke fouten (10/12), en blijft daarbij 100% offline. Een 4B-model (`e4b`) blijkt voor de gestructureerde tool-extractie in dit harnas te klein.
+Conclusie uit deze test: het harnas tilt een lokaal 26B-model van klinisch onbruikbaar (4/12) naar 10/12 met 0 gevaarlijke fouten en 5/5 exacte berekeningen, 100% offline. Met de plain-JSON fallback roept ook `medgemma-2-e4b-it` (6,6 GB) alle rekentools aan (4/5 exact), al blijft 26B-A4B betrouwbaarder bij complexe spoed- en richtlijnvragen.
 
 ## Tests
 

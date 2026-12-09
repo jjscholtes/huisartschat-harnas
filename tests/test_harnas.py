@@ -415,10 +415,20 @@ class TestRekentools(unittest.TestCase):
         schema_leeg = rekentools.analyse_schema([])
         self.assertEqual(schema_leeg["properties"]["berekeningen"]["maxItems"], 0)
 
+        taken._ZONDER_SCHEMA_MODELLEN.discard("test-model")
+        with mock.patch.object(llm, "chat", side_effect=[
+            RuntimeError("finish_reason=length"),
+            '```json\n{"samenvatting": "eGFR", "zoektermen": ["cystitis"], "berekeningen": [{"tool": "ckd_epi_2021", "invoer": {"leeftijd": 78, "creatinine": 160, "geslacht": "vrouw"}}]}\n```',
+        ]):
+            res_fb = taken.analyse("Bereken eGFR bij creatinine 160", "test-model")
+        self.assertEqual(res_fb["berekeningen"][0]["tool"], "ckd_epi_2021")
+        self.assertIn("test-model", taken._ZONDER_SCHEMA_MODELLEN)
+
         with mock.patch.object(llm, "chat", side_effect=RuntimeError("timeout")):
             res = taken.analyse("Bereken eGFR bij creatinine 160", "test-model")
         self.assertEqual(res["berekeningen"], [])
         self.assertIn("timeout", res["fout"])
+        taken._ZONDER_SCHEMA_MODELLEN.discard("test-model")
 
 
 class TestKennis(unittest.TestCase):

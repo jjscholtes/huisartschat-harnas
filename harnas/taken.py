@@ -78,6 +78,7 @@ def _bronnen_json(hits):
 # ---- stap: analyse (zoektermen + benodigde berekeningen) ---------------------
 
 ANALYSE_SCHEMA = rekentools.analyse_schema()
+_ZONDER_SCHEMA_MODELLEN = set()
 
 
 def analyse(tekst, model, voorlopige_hits=(), denken=None):
@@ -97,17 +98,37 @@ def analyse(tekst, model, voorlopige_hits=(), denken=None):
         f"Tools:\n{toolblok}\n\n"
         f"Voorlopige bronnen:\n{bronnen}\n\n{_invoer(tekst)}"
     )
+    model_id = model or llm.MODEL
+    msgs = [{"role": "system", "content": SYSTEEM}, {"role": "user", "content": prompt}]
+    if model_id not in _ZONDER_SCHEMA_MODELLEN:
+        try:
+            return llm.chat(msgs, schema=schema, model=model, max_tokens=500, timeout=30, denken="none")
+        except Exception:  # noqa: BLE001
+            _ZONDER_SCHEMA_MODELLEN.add(model_id)
+
+    # Sommige kleinere modellen (zoals medgemma-2-e4b-it) zetten onder response_format=json_schema
+    # stiekem reasoning aan en lopen vast op max_tokens; val dan direct terug op een plain-JSON prompt.
+    json_prompt = (
+        prompt + "\n\nGeef uitsluitend één geldig JSON-object terug (geen uitleg) in exact dit formaat:\n"
+        '{"samenvatting": "...", "zoektermen": ["..."], "berekeningen": [{"tool": "<naam>", "invoer": {...}}]}'
+    )
     try:
-        return llm.chat(
-            [{"role": "system", "content": SYSTEEM}, {"role": "user", "content": prompt}],
-            schema=schema,
+        raw = llm.chat(
+            [{"role": "system", "content": "Geef uitsluitend geldig JSON terug."}, {"role": "user", "content": json_prompt}],
+            schema=None,
             model=model,
             max_tokens=500,
             timeout=30,
             denken="none",
         )
+        parsed = llm.parse_json(raw)
+        if isinstance(parsed.get("berekeningen"), list):
+            parsed.setdefault("samenvatting", "")
+            parsed.setdefault("zoektermen", [])
+            return parsed
     except Exception as e:  # noqa: BLE001
         return {"samenvatting": "", "zoektermen": [], "berekeningen": [], "fout": str(e)}
+    return {"samenvatting": "", "zoektermen": [], "berekeningen": []}
 
 
 REKEN_HINT = re.compile(
