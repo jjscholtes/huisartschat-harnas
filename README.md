@@ -111,6 +111,20 @@ Open daarna `http://127.0.0.1:8765` in je browser. Wil je de app ook binnen je l
 
 ---
 
+## Benchmark (12 huisartscasussen)
+
+Vergelijking op 12 Nederlandse praktijkvragen (NHG 1e/2e keus, kinderdosering in ml, CKD-EPI + cystitis, Oudega DVT, cystitis à terme, jicht + apixaban, CRB-65, e-consult pijn op de borst, hoofdluis/FK, QTc bij tachycardie, HASP-verwijsbrief en een fictief geneesmiddel):
+
+| Configuratie | Omgeving | Score | Rekenvragen (5) | Belangrijkste observatie |
+|---|---|---:|---:|---|
+| `medgemma-2-e4b-it` zonder harnas | Lokaal (6,6 GB) | 3 / 12 | 0 / 5 | Gevaarlijke fouten (o.a. 80–90 mg/kg bij OMA, eGFR 34 i.p.v. 28) |
+| `medgemma-2-e4b-it` met harnas | Lokaal (6,6 GB) | 4 / 12 | 0 / 5 | Te klein voor betrouwbare JSON-toolanalyse (6× `finish_reason=length`) |
+| `medgemma-2-26b-a4b-it` zonder harnas | Lokaal (19,3 GB) | 4 / 12 | 0 / 5 | Verkeerde 1e keus, nitrofurantoïne bij 38 wkn zwanger, QTc 117 ms te laag |
+| `medgemma-2-26b-a4b-it` **met harnas** | **Lokaal (19,3 GB)** | **10 / 12** | **5 / 5** | **0 gevaarlijke fouten**; 1× deels goed (Q03 retrieval), 1× eerlijk "niet in bronnen" (Q09) |
+| Claude Opus 5.5 *(deels met websearch)* | Cloud | 10 / 12 (+2 bijna) | 5 / 5 | Klinisch breedst en zonder retrieval-missers; 2× kleine NHG-duurafwijking (Q01, Q05) |
+
+Conclusie uit deze test: het harnas tilt een lokaal 26B-model van klinisch onbruikbaar (4/12) naar een betrouwbaar niveau met 0 gevaarlijke fouten (10/12), en blijft daarbij 100% offline. Een 4B-model (`e4b`) blijkt voor de gestructureerde tool-extractie in dit harnas te klein.
+
 ## Tests
 
 ```bash
