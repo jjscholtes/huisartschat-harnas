@@ -89,12 +89,18 @@ def analyse(tekst, model, voorlopige_hits=(), denken=None):
     gebruik_bronnen = bool(voorlopige_hits and "dosering_per_kg" in kandidaten)
     bronnen = _bronblok(list(voorlopige_hits)[:2], []) if gebruik_bronnen else "(niet nodig)"
     toolblok = rekentools.beschrijving(kandidaten) if kandidaten else "(geen berekening nodig)"
+    dosering_hint = (
+        "- dosering_per_kg: lees mg_per_kg_per_dag en doses_per_dag letterlijk uit de NHG-bron "
+        "(bv. 'verdeeld over 3 doses' -> doses_per_dag: 3).\n"
+        if "dosering_per_kg" in kandidaten else ""
+    )
     prompt = (
         "Analyseer de invoer kort voor het opzoeken in de NHG-Standaarden.\n"
         "- samenvatting: één korte zin.\n"
         "- zoektermen: 2-5 Nederlandse vaktermen (bv. 'otitis media acuta', 'cystitis', 'pneumonie').\n"
         "- berekeningen: vul alleen een tool in als de vraag om een berekening/score vraagt en gebruik "
         "uitsluitend waarden die expliciet in de invoer (of bronnen bij mg/kg) staan. Verzin geen metingen.\n"
+        f"{dosering_hint}"
         f"Tools:\n{toolblok}\n\n"
         f"Voorlopige bronnen:\n{bronnen}\n\n{_invoer(tekst)}"
     )

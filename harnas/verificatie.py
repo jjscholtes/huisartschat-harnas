@@ -52,7 +52,7 @@ TERATOGEEN_OVERIG = {
 NIER_ONDER_30 = NSAID | {"nitrofurantoine", "metformine", "dabigatran"}
 
 AFRAAD_RE = re.compile(
-    r"\b(?:geen|niet|nooit|vermijd\w*|contra-?indic\w*|gecontra\w*|afgeraden|af\s+te\s+raden|"
+    r"\b(?:geen|niet|nooit|vermijd\w*|vermeden|mijd\w*|contra-?indic\w*|gecontra\w*|afgeraden|af\s+te\s+raden|"
     r"ontraden|ontraad\w*|stop\w*|staak|staken|onveilig\w*|gevaar\w*|liever\s+geen|pas\s+op)\b"
 )
 
@@ -183,6 +183,8 @@ def _eenheid_bij_positie(t, start, end, waarde):
 
 
 def _getallen_intern(t):
+    # Negeer markdown-opsommingsnummers aan het begin van een regel ('1. ', '2. ', '3. **Kop:**')
+    t = re.sub(r"(?m)^\s*\d{1,2}\.\s+(?=\S)", "", t or "")
     t = normaliseer(t)
     res = []
     for m in re.finditer(r"\d+(?:\.\d+)?", t):
@@ -516,7 +518,7 @@ def dosis_context(uitvoer, toegestaan, invoer=""):
                 seg_mg = [w for dim, w in hoeveelheden(seg) if dim == "massa_mg"]
                 if not seg_mg:
                     continue
-                noemt_volw = bool(re.search(r"\bvolwassen\w*\b|\bvanaf\s+(?:12|16|18)\s*jaar\b", s))
+                noemt_volw = bool(re.search(r"volwassen\w*|\bvanaf\s+(?:12|16|18)\s*jaar\b", s))
                 noemt_kind = bool(re.search(r"\b(?:kind\w*|zuigeling\w*|peuter\w*|kleuter\w*)\b", s))
                 if noemt_volw and not noemt_kind:
                     volw_mg.extend(seg_mg)
@@ -563,13 +565,21 @@ def _niet_ontkend_in(tekst, patroon):
 
 
 def _positief_genoemde_middelen(uitvoer):
-    """Middelen die in het antwoord worden genoemd zonder afraad-/waarschuwingswoord in hetzelfde zinsdeel."""
+    """Middelen die in het antwoord worden genoemd zonder afraad-/waarschuwingswoord in hetzelfde zinsdeel.
+    Als een vervolgbijzin na ', maar' / ', echter' een afraadwoord bevat zonder eigen geneesmiddel
+    (bv. 'Nitrofurantoïne is 1e keus, maar gecontra-indiceerd vanaf 36 weken'), slaat dat terug op het voorgaande deel."""
     positief = set()
     for zin in re.split(r"(?<=[.!?])\s+|\n", uitvoer or ""):
-        for deel in re.split(r"[;]|,\s*(?:maar|echter|niet|geen)\b", zin):
+        delen = re.split(r"[;]|,\s*(?:maar|echter|niet|geen)\b", zin)
+        for idx, deel in enumerate(delen):
             d_norm = normaliseer(deel)
             if not d_norm or AFRAAD_RE.search(d_norm):
                 continue
+            if idx + 1 < len(delen):
+                volg = delen[idx + 1]
+                v_norm = normaliseer(volg)
+                if v_norm and AFRAAD_RE.search(v_norm) and not middelen(volg):
+                    continue
             positief |= middelen(deel)
     return positief
 

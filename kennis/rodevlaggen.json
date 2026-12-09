@@ -26,7 +26,7 @@
       "label": "pijn/druk op de borst",
       "bron": "NHG-Standaard Acuut coronair syndroom",
       "gecontroleerd": false,
-      "patroon": "pijn op de borst|druk op de borst|beklemmend"
+      "patroon": "pijn op de borst|druk op de borst|(?:drukkend(?:e)?|knellend(?:e)?|beklemmend(?:e)?) (?:gevoel|pijn) op (?:de|mijn|zijn|haar) borst|beklemmend"
     },
     {
       "id": "abcde_c_wegraking",

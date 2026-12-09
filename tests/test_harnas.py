@@ -853,6 +853,56 @@ class TestTakenEnChat(unittest.TestCase):
             res_fout = chat.beantwoord_volledig([{"role": "user", "content": notities}])
         self.assertFalse(res_fout["controle"]["ok"])
 
+    def test_harnas_verbeteringen_v2(self):
+        # 1. Rode vlag drukkend gevoel op mijn borst -> spoed
+        vlaggen = rodevlaggen.zoek("Ik heb sinds een uur een drukkend gevoel op mijn borst dat naar mijn linkerarm trekt.")
+        self.assertTrue(any(v["id"] == "abcde_c_borst" and v["niveau"] == "spoed" for v in vlaggen))
+
+        # 2. Verificatie: 'vermeden', ', maar gecontra-indiceerd', opsommingsnummers, geplakte tabelkop
+        self.assertEqual(
+            verificatie.contra_indicaties("NSAIDs zoals ibuprofen moeten worden vermeden bij apixaban.", "Patiënt gebruikt apixaban"),
+            [],
+        )
+        self.assertEqual(
+            verificatie.contra_indicaties("Nitrofurantoïne is 1e keus, maar gecontra-indiceerd vanaf 36 weken.", "Vrouw 38 weken zwanger"),
+            [],
+        )
+        # Wel nog steeds blokkeren bij positief advies in de vervolgbijzin
+        self.assertTrue(
+            verificatie.contra_indicaties("Vermijd ibuprofen, maar geef nitrofurantoïne.", "Vrouw 38 weken zwanger")
+        )
+        self.assertEqual(
+            verificatie.controleer("1. Bel 112.\n2. Wacht niet.\n3. Niet zelf rijden.", "Bel 112. Wacht niet.", ""),
+            [],
+        )
+        # Geplakte tabelkop 'PneumonieVolwassenen, kinderen' mag 200 mg niet als kinderdosis markeren
+        bron_tabel = "PneumonieVolwassenen, kinderen vanaf 8 jaar: doxycycline dag 1 200 mg, daarna 1 dd 100 mg."
+        self.assertEqual(
+            verificatie.dosis_context("Geef doxycycline dag 1 200 mg.", bron_tabel, "Volwassen man van 45 jaar."),
+            [],
+        )
+
+        # 3. dosering_per_kg vermeldt ook ml/dag
+        dos = rekentools.voer_uit("dosering_per_kg", {"gewicht_kg": 16, "mg_per_kg_per_dag": 40, "doses_per_dag": 3, "concentratie_mg_per_ml": 50})
+        self.assertIn("12.8 ml/dag", dos["uitkomst"])
+        self.assertEqual(dos["ml_per_dag"], 12.8)
+
+        # 4. Stream-filter stript meegekopieerde <bericht>-tags (ook over chunk-grenzen heen)
+        schoon = "".join(chat._strip_bericht_tags(["<ber", "icht>\nGeachte collega,\n</ber", "icht>"]))
+        self.assertEqual(schoon.strip(), "Geachte collega,")
+
+        # 5. Diversificatie in kennis.zoek: max 2 fragmenten per NHG-Standaard
+        fake = kennis.Bronnen.__new__(kennis.Bronnen)
+        fake.fragmenten = [
+            {"standaard": "NHG-Standaard A"},
+            {"standaard": "NHG-Standaard A"},
+            {"standaard": "NHG-Standaard A"},
+            {"standaard": "NHG-Standaard B"},
+            {"standaard": "NHG-Standaard B"},
+        ]
+        div = fake._diversifieer_standaarden([0, 1, 2, 3, 4], k=4, soorten=kennis.NHG, max_per_std=2)
+        self.assertEqual(div[:4], [0, 1, 3, 4])
+
 
 class TestAppServer(unittest.TestCase):
     @classmethod

@@ -99,15 +99,41 @@ def _zoekvraag(geschiedenis):
     return vraag
 
 
-def _zoek(vraag):
+_BERICHT_TAG_RE = re.compile(r"</?bericht>", re.I)
+
+
+def _strip_bericht_tags(stream):
+    """Filter per ongeluk meegekopieerde <bericht>-tags uit de stream (ook als een tag over twee chunks valt)."""
+    buf = ""
+    for delta in stream:
+        buf += delta
+        buf = _BERICHT_TAG_RE.sub("", buf)
+        # Houd een mogelijke onvolledige '<bericht>' / '</bericht>' aan het eind even vast
+        idx = buf.rfind("<")
+        if idx >= 0 and len(buf) - idx < 11:
+            eind = buf[idx:].lower()
+            if "<bericht>".startswith(eind) or "</bericht>".startswith(eind):
+                if idx > 0:
+                    yield buf[:idx]
+                buf = buf[idx:]
+                continue
+        if buf:
+            yield buf
+            buf = ""
+    if buf:
+        rest = _BERICHT_TAG_RE.sub("", buf)
+        if rest:
+            yield rest
+
+
+def _zoek(vraag, vlaggen=()):
     b = kennis.bronnen()
     hits = b.zoek(vraag, k=4, soorten=kennis.NHG)
     if hits and b.beste_kern_bm(vraag, hits) == 0.0:
         for soorten in (kennis.AANVULLEND, kennis.FK):
             alt_hits = b.zoek(vraag, k=3, soorten=soorten)
             if alt_hits and b.beste_kern_bm(vraag, alt_hits) > 0.0:
-                hits = alt_hits + b.zoek(vraag, k=2, soorten=kennis.PATIENT)
-                return b.vul_tabellen_aan(hits, max_extra=2)
+                return b.vul_tabellen_aan(alt_hits, max_extra=2)
     if hits:
         if taken._is_med_vraag(vraag):
             hits += b.zoek(vraag, k=1, soorten=kennis.FK)
@@ -117,7 +143,11 @@ def _zoek(vraag):
             hits = b.zoek(vraag, k=3, soorten=kennis.FK)
         if not hits:
             hits = b.zoek(vraag, k=3, soorten=kennis.SPECIALIST)
-    hits += b.zoek(vraag, k=2, soorten=kennis.PATIENT)
+    if any(v.get("id") == "abcde_c_borst" for v in (vlaggen or ())):
+        acs_hits = b.zoek("acuut coronair syndroom pijn op de borst spoed", k=2, soorten=kennis.NHG)
+        if acs_hits:
+            gezien = {f.get("id") for f, _, _ in acs_hits}
+            hits = acs_hits + [h for h in hits if h[0].get("id") not in gezien]
     return b.vul_tabellen_aan(hits, max_extra=2)
 
 
@@ -144,11 +174,11 @@ def beantwoord(geschiedenis, model=None, denken=None):
             a = taken.analyse(gesprek, model, (), denken=denken)
             rek = [rekentools.voer_uit(x.get("tool"), x.get("invoer")) for x in a.get("berekeningen", [])]
     else:
-        hits = _zoek(vraag)
+        hits = _zoek(vraag, vlaggen=vlaggen)
         if not hits or heeft_reken:
             a = taken.analyse(vraag, model, hits[:3], denken=denken)
             if a.get("zoektermen"):
-                hits = taken._merge_hits(hits, _zoek(vraag + " " + " ".join(a["zoektermen"])))
+                hits = taken._merge_hits(hits, _zoek(vraag + " " + " ".join(a["zoektermen"]), vlaggen=vlaggen))
             if heeft_reken:
                 rek = [rekentools.voer_uit(x.get("tool"), x.get("invoer")) for x in a.get("berekeningen", [])]
 
@@ -191,7 +221,7 @@ def beantwoord(geschiedenis, model=None, denken=None):
     messages.append({"role": "user", "content": f"{bron_prefix}{vlagtekst}{rekfout}{achtergrond}\n\n{_bericht(bericht)}".lstrip()})
 
     antwoord = ""
-    for delta in llm.stream(messages, model=model, denken=denken):
+    for delta in _strip_bericht_tags(llm.stream(messages, model=model, denken=denken)):
         antwoord += delta
         yield {"type": "tekst", "delta": delta}
 
@@ -229,7 +259,11 @@ def patientbericht(geschiedenis, info=None, model=None, denken=None):
     if not antwoord_arts or not vraag:
         raise ValueError("geen eerder arts-antwoord in gesprek")
     rek = [r for r in info.get("berekeningen") or [] if "uitkomst" in r]
-    bronblok = taken._bronblok(_hits_uit_json(info.get("bronnen")), rek)
+    pat_hits = kennis.bronnen().zoek(vraag, k=2, soorten=kennis.PATIENT)
+    basis_hits = _hits_uit_json(info.get("bronnen"))
+    gezien = {f.get("fragment") or f.get("id") for f, _, _ in basis_hits}
+    alle_hits = basis_hits + [h for h in pat_hits if h[0].get("id") not in gezien]
+    bronblok = taken._bronblok(alle_hits, rek)
     zonder_nrs = re.sub(r"\s*\[(?:[BR]\d+(?:\s*,\s*)?)+\]", "", antwoord_arts)
     messages = [
         {"role": "system", "content": PATIENT_SYSTEEM},
@@ -239,7 +273,7 @@ def patientbericht(geschiedenis, info=None, model=None, denken=None):
                                     "Schrijf nu het bericht aan de patiënt."},
     ]
     tekst = ""
-    for delta in llm.stream(messages, model=model, max_tokens=600, denken=denken):
+    for delta in _strip_bericht_tags(llm.stream(messages, model=model, max_tokens=600, denken=denken)):
         tekst += delta
         yield {"type": "tekst", "delta": delta}
     gesprek = "\n".join(m["content"] for m in geschiedenis)
@@ -283,7 +317,7 @@ def herstel(geschiedenis, problemen, info=None, model=None, denken=None):
         {"role": "user", "content": feedback},
     ]
     nieuw = ""
-    for delta in llm.stream(messages, model=model, denken=denken):
+    for delta in _strip_bericht_tags(llm.stream(messages, model=model, denken=denken)):
         nieuw += delta
         yield {"type": "tekst", "delta": delta}
     gesprek = "\n".join(m["content"] for m in geschiedenis if m.get("role") == "user")

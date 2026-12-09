@@ -288,9 +288,11 @@ def dosering_per_kg(gewicht_kg, mg_per_kg_per_dag, doses_per_dag, max_mg_per_dag
     res = {"uitkomst": uitkomst, "waarde": round(per_dag, 1)}
     if concentratie_mg_per_ml is not None:
         conc = _getal(concentratie_mg_per_ml, "concentratie_mg_per_ml", min_w=0, strikt_min=True)
+        ml_per_dag = per_dag / conc
         ml_per_dosis = per_dosis / conc
         ml_afg = round(ml_per_dosis * 2) / 2 if ml_per_dosis >= 1 else round(ml_per_dosis, 1)
-        res["uitkomst"] += f" ({ml_per_dosis:.1f} ml/dosis, praktisch {ml_afg:g} ml bij {conc:g} mg/ml)"
+        res["uitkomst"] += f" ({ml_per_dag:.1f} ml/dag = {ml_per_dosis:.1f} ml/dosis, praktisch {ml_afg:g} ml bij {conc:g} mg/ml)"
+        res["ml_per_dag"] = round(ml_per_dag, 2)
         res["ml_per_dosis"] = round(ml_per_dosis, 2)
     res["uitkomst"] += f" [gewicht {gw:g} kg, {mg_kg:g} mg/kg/dag]"
     return res

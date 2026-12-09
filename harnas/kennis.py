@@ -31,9 +31,11 @@ maar dan wel geen zo hij zij ze we wij jaar dag dagen week weken keer graag vraa
 
 ZWAKKE_TERMEN = set("""man mannen vrouw vrouwen kind kinderen patient volwassene volwassenen ouderen oudere
 mg ml mcg mmol dd per uur keer maal dosis doses dosering kuur middel middelen medicatie medicijnen behandeling
-advies adviseer adviseert adviseren geadviseerd beleid standaard richtlijn keus keuze eerste tweede derde
-1e 2e 3e direct sinds gisteren vandaag klachten last arts huisarts dokter vaak hoeveel weinig veel
-welk welke geef geven geeft gebruik gebruiken gebruikt neem nemen neemt raad raden schrijf schrijven start starten""".split())
+advies adviseer adviseert adviseren geadviseerd beleid standaard standaarden richtlijn richtlijnen
+nederlandse voorkeur voorkeursbehandeling kompas farmacotherapeutisch nhg maand maanden
+keus keuze eerste tweede derde 1e 2e 3e direct sinds gisteren vandaag klachten last arts huisarts dokter
+vaak hoeveel weinig veel welk welke geef geven geeft gebruik gebruiken gebruikt neem nemen neemt
+raad raden schrijf schrijven start starten""".split())
 ZWAKKE_STAMMEN = {w[:6] for w in ZWAKKE_TERMEN if len(w) > 6}
 
 # leken- en vaktaal naar elkaar (aanvulling op de trefwoorden per fragment)
@@ -319,6 +321,7 @@ class Bronnen:
                         gesorteerd = [gesorteerd[n - 1] for n in keuzes]
                     except Exception:  # noqa: BLE001
                         pass
+                gesorteerd = self._diversifieer_standaarden(gesorteerd, k, soorten)
                 return [(self.fragmenten[i], round(scores[i], 4), "hybride") for i in gesorteerd[:k]]
             except Exception as e:  # noqa: BLE001  terugvallen op alleen trefwoorden
                 self._embed_fout_tot = time.monotonic() + 30.0
@@ -343,7 +346,24 @@ class Bronnen:
                 gesorteerd = [gesorteerd[n - 1] for n in keuzes]
             except Exception:  # noqa: BLE001
                 pass
+        gesorteerd = self._diversifieer_standaarden(gesorteerd, k, soorten)
         return [(self.fragmenten[i], round(bm[i] * factor[i], 2), "trefwoord") for i in gesorteerd[:k]]
+
+    def _diversifieer_standaarden(self, indices, k, soorten, max_per_std=2):
+        """Beperk bij NHG-zoekopdrachten (k >= 3) tot max_per_std fragmenten per standaard zodat
+        comorbiditeit/tweede richtlijn (bv. UWI naast CNS) niet weggedrukt wordt."""
+        if not indices or k < 3 or soorten != NHG:
+            return indices
+        gekozen, over = [], []
+        telling = Counter()
+        for i in indices:
+            std = self.fragmenten[i].get("standaard", "")
+            if telling[std] < max_per_std:
+                gekozen.append(i)
+                telling[std] += 1
+            else:
+                over.append(i)
+        return gekozen + over
 
     def beste_kern_bm(self, vraag, hits):
         """Hoogste BM25-score onder gegeven hits (0.0 als geen enkele hit een kernterm uit de vraag raakt)."""
