@@ -12,6 +12,7 @@ import math
 import os
 import re
 import sys
+import operator
 import threading
 import time
 import unicodedata
@@ -19,6 +20,11 @@ from collections import Counter
 from pathlib import Path
 
 from . import llm
+
+try:  # optioneel: veel sneller cosinus-berekenen; zonder numpy valt alles terug op pure Python
+    import numpy as _np
+except ImportError:  # pragma: no cover
+    _np = None
 
 ROOT = Path(__file__).resolve().parent.parent
 KENNIS = ROOT / "kennis"
@@ -105,13 +111,36 @@ def _norm_vec(v):
 
 
 def _dot(a, b):
-    return sum(x * y for x, y in zip(a, b))
+    return sum(map(operator.mul, a, b))
 
 
 def _cos(a, b):
     na = math.sqrt(sum(x * x for x in a))
     nb = math.sqrt(sum(x * x for x in b))
     return sum(x * y for x, y in zip(a, b)) / (na * nb or 1)
+
+
+# vragen naar keuze, dosering of duur van een middel: fragmenten met doseringen (tabellen, behandelkaarten) horen vooraan
+_MIDDEL_VRAAG_RE = re.compile(
+    r"\b(?:keus|keuze|dosering|dosis|doseer\w*|antibiotic\w*|antibioticum|middel\w*|medicijn\w*|geneesmiddel\w*|"
+    r"hoe lang|duur|kuur|beleid|behandel\w*|voorschrijv\w*)\b")
+_DOSIS_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml)\b|\b\d+\s*dd\b|\b\d+\s*(?:dagen|weken)\b", re.I)
+MIDDEL_BOOST = 0.10
+
+
+# Comorbiditeit: een waarde of term in de vraag die bij een tweede standaard hoort (bv. creatinine bij een cystitisvraag).
+# Zonder zo'n cue wint de hoofdstandaard alle plekken en komt bv. dosisaanpassing bij nierfunctie nooit in de bronnen.
+# (cue-patroon op accentloze tekst, standaard waaruit extra fragmenten komen, zoektekst binnen die standaard)
+COMORBIDITEIT_CUES = [
+    (r"\b(?:creatinine|egfr|nierfunctie|nierinsufficientie|creatinineklaring|klaring)\b", "Chronische nierschade",
+     "nierfunctie eGFR creatinine chronische nierschade"),
+]
+
+
+def comorbiditeit_cues(vraag):
+    """Lijst (standaardnaam, extra zoektekst) van tweede standaarden waar de vraag naar verwijst."""
+    vb = basis(vraag)
+    return [(std, zoek) for patroon, std, zoek in COMORBIDITEIT_CUES if re.search(patroon, vb)]
 
 
 def _kop_boost(kern_q, f):
@@ -174,8 +203,14 @@ class Bronnen:
         self._docs = [tokens(self._doctekst(f), uitbreiden=False) for f in self.fragmenten]
         self._tf = [Counter(d) for d in self._docs]
         self._df = Counter(t for d in self._docs for t in set(d))
+        # inverted index: term -> fragmenten die de term bevatten (BM25 hoeft dan niet alle documenten langs)
+        self._post = {}
+        for i, tf in enumerate(self._tf):
+            for t in tf:
+                self._post.setdefault(t, []).append(i)
         self._avg = sum(len(d) for d in self._docs) / max(len(self._docs), 1)
         self._obj_idx = {id(f): i for i, f in enumerate(self.fragmenten)}
+        self._dosisrijk = [len(_DOSIS_RE.findall(f.get("tekst", ""))) >= 3 for f in self.fragmenten]
         self._vecs = None
         self._vecs_model = None
         self._embed_fout_tot = 0.0
@@ -190,22 +225,27 @@ class Bronnen:
         q = list(dict.fromkeys(tokens(vraag)))
         n = len(self._docs)
         doel = range(n) if indices is None else indices
-        scores = {}
-        for i in doel:
-            d = self._docs[i]
-            tf = self._tf[i]
-            s = 0.0
-            heeft_kern = False
-            for t in q:
-                if t not in tf:
+        toegestaan = None if indices is None else set(indices)
+        scores = dict.fromkeys(doel, 0.0)
+        kern = set()
+        for t in q:
+            post = self._post.get(t)
+            if not post:
+                continue
+            zwak = _is_zwak(t)
+            gewicht = 0.2 if zwak else (0.3 if t.startswith("~") else 1.0)
+            df = self._df[t]
+            idf = math.log(1 + (n - df + 0.5) / (df + 0.5))
+            for i in post:
+                if toegestaan is not None and i not in toegestaan:
                     continue
-                zwak = _is_zwak(t)
+                f = self._tf[i][t]
+                scores[i] += gewicht * idf * f * (k1 + 1) / (f + k1 * (1 - b + b * len(self._docs[i]) / self._avg))
                 if not zwak:
-                    heeft_kern = True
-                gewicht = 0.2 if zwak else (0.3 if t.startswith("~") else 1.0)
-                idf = math.log(1 + (n - self._df[t] + 0.5) / (self._df[t] + 0.5))
-                s += gewicht * idf * tf[t] * (k1 + 1) / (tf[t] + k1 * (1 - b + b * len(d) / self._avg))
-            scores[i] = s if heeft_kern else 0.0
+                    kern.add(i)
+        for i in scores:
+            if i not in kern:
+                scores[i] = 0.0
         return scores
 
     def _embeddings(self, model):
@@ -269,12 +309,25 @@ class Bronnen:
             self._vecs_model = model
             return self._vecs
 
-    def zoek(self, vraag, k=5, min_score=None, soorten=None):
+    def _cosinussen(self, qv, vecs, toegestaan):
+        """Cosinus (vectoren zijn genormaliseerd) van de vraag met de toegestane fragmenten."""
+        if _np is None:
+            return {i: _dot(qv, vecs[i]) for i in toegestaan}
+        if getattr(self, "_mat_van", None) is not vecs:
+            self._mat = _np.asarray(vecs, dtype=_np.float32)
+            self._mat_van = vecs
+        scores = (self._mat @ _np.asarray(qv, dtype=_np.float32)).tolist()
+        return {i: scores[i] for i in toegestaan}
+
+    def zoek(self, vraag, k=5, min_score=None, soorten=None, standaard=None):
         """Geef de k beste fragmenten terug als lijst van (fragment, score, methode).
 
         soorten: alleen fragmenten van deze soort(en), bv. {"NHG-Standaard"} of {"patiëntinformatie"}.
+        standaard: alleen fragmenten waarvan de standaardnaam deze tekst bevat (zonder hoofdletters/accenten).
         """
-        toegestaan = [i for i, f in enumerate(self.fragmenten) if not soorten or f["soort"] in soorten]
+        std = basis(standaard) if standaard else None
+        toegestaan = [i for i, f in enumerate(self.fragmenten)
+                      if (not soorten or f["soort"] in soorten) and (not std or std in basis(f.get("standaard", "")))]
         if not toegestaan:
             return []
         cfg_lijst = [DREMPELS[s] for s in (soorten or ()) if s in DREMPELS] or [DREMPELS["NHG-Standaard"]]
@@ -285,6 +338,10 @@ class Bronnen:
         cos_gap = max(c["cos_gap"] for c in cfg_lijst)
 
         bm = self._bm25(vraag, indices=toegestaan)
+        middel_vraag = bool(_MIDDEL_VRAAG_RE.search(basis(vraag)))
+
+        def middel_boost(i):
+            return MIDDEL_BOOST if middel_vraag and self._dosisrijk[i] else 0.0
         volgorde_bm = sorted(toegestaan, key=lambda i: -bm[i])
         vraag_basis = basis(vraag)
         kern_q = list(dict.fromkeys(w for w in tokens(vraag, uitbreiden=True) if not w.startswith("~") and not _is_zwak(w)))
@@ -294,7 +351,7 @@ class Bronnen:
             try:
                 qv = _norm_vec(llm.embed([vraag], embed_model)[0])
                 vecs = self._embeddings(embed_model)
-                cos = {i: _dot(qv, vecs[i]) for i in toegestaan}
+                cos = self._cosinussen(qv, vecs, toegestaan)
                 volgorde_em = sorted(toegestaan, key=lambda i: -cos[i])
                 rrf = Counter()
                 for rang, i in enumerate(i for i in volgorde_bm if bm[i] > 0):
@@ -311,7 +368,7 @@ class Bronnen:
                 scores = {}
                 for i in kandidaten:
                     base = 0.55 * max(0.0, cos[i]) + 0.30 * min(bm[i] / 25.0, 1.0) + 0.15 * (rrf[i] / max_rrf)
-                    scores[i] = (base + _kop_boost(kern_q, self.fragmenten[i])) * _mismatch_straf(vraag_basis, self.fragmenten[i])
+                    scores[i] = (base + _kop_boost(kern_q, self.fragmenten[i]) + middel_boost(i)) * _mismatch_straf(vraag_basis, self.fragmenten[i])
                 gesorteerd = sorted(kandidaten, key=lambda i: -scores[i])
                 best_rerank = scores[gesorteerd[0]]
                 gesorteerd = [i for i in gesorteerd if scores[i] >= rel_score * best_rerank]
@@ -334,7 +391,7 @@ class Bronnen:
         if not kandidaten:
             return []
         max_bm = best_bm or 1.0
-        factor = {i: (1.0 + _kop_boost(kern_q, self.fragmenten[i])) * _mismatch_straf(vraag_basis, self.fragmenten[i])
+        factor = {i: (1.0 + _kop_boost(kern_q, self.fragmenten[i]) + middel_boost(i)) * _mismatch_straf(vraag_basis, self.fragmenten[i])
                   for i in kandidaten}
         reranked = {i: (bm[i] / max_bm) * factor[i] for i in kandidaten}
         gesorteerd = sorted(kandidaten, key=lambda i: -reranked[i])

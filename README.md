@@ -28,7 +28,7 @@ De regie ligt bij Python-code, niet bij het taalmodel. Veiligheidsstappen draaie
 | **4. Analyse & rekentools** | Bij cijfers/scores of geen bronhits | Extraheert parameters en laat `rekentools.py` buiten het model rekenen. Bij gewone richtlijnvragen wordt deze extra modelaanroep overgeslagen. |
 | **5. Achtergrondcontext** | Indien van toepassing | Voegt bij een briefverzoek de HASP-structuur toe, bij SOEP/ICPC de ICPC-tabel, en bij patiëntcasussen tot 3 nog niet uitgevraagde alarmsignalen. |
 | **6. Antwoord streamen** | Altijd | Het taalmodel vat uitsluitend de aangeleverde bronnen, rekenuitkomsten en gespreksnotities samen. |
-| **7. Eindcontrole** | Altijd *(zonder LLM)* | `verificatie.py` controleert getallen, eenheden, doseringen, allergieën, contra-indicaties en ICPC-codes. Bij een afwijking verschijnt een waarschuwing met herstelknop. |
+| **7. Eindcontrole** | Altijd *(zonder LLM)* | `verificatie.py` controleert getallen, eenheden, doseringen, allergieën, contra-indicaties, ICPC-codes en of het antwoord bij een spoed-vlag ook echt spoed benoemt. Bij een **harde veiligheidsfout** (allergie, contra-indicatie, interactie, ontbrekend alarmsignaal) schrijft de chat het antwoord **automatisch één keer** opnieuw met de melding als feedback. Overige afwijkingen geven een waarschuwing met herstelknop. Een woord dat op een geneesmiddel met dosering lijkt maar niet in de middelenlijst of bronnen staat, wordt als "controleer handmatig" gemeld. |
 
 ---
 
@@ -60,9 +60,11 @@ De regie ligt bij Python-code, niet bij het taalmodel. Veiligheidsstappen draaie
   python3 haal_bronnen.py
   ```
 
-### Hoe er gezocht wordt (`harnas/kennis.py`)
+### Hoe er gezocht wordt (`harnas/kennis.py`, `harnas/taken.py`)
+- **Eén zoekroute:** chat en taken delen `taken._zoek`. (Een maximum van 2 fragmenten per standaard bij het samenvoegen is geprobeerd en teruggedraaid: het veroorzaakte een regressie bij vragen over één onderwerp.)
 - **Hybride zoeken:** combineert BM25 (trefwoorden + Nederlandse synoniemen) met een lokaal embedding-model in LM Studio, bij voorkeur `BAAI/bge-m3` (`text-embedding-baai-bge-m3-568m`). Beide rankings worden samengevoegd met *Reciprocal Rank Fusion* en aangevuld met tabellen waarnaar de tekst verwijst.
 - **Bronrangorde bij beleid:** NHG-Standaard > LESA/LTA > Farmacotherapeutisch Kompas > 2e-lijnsrichtlijn. Thuisarts wordt uitsluitend gebruikt voor patiëntuitleg.
+- **Snelheid:** BM25 gebruikt een inverted index (±4× sneller); de cosinus-berekening gebruikt `numpy` als dat is geïnstalleerd (optioneel, anders pure Python).
 - **Lokale cache:** embeddings worden opgeslagen in `kennis/.cache/` als `float32`-bestand met een hash per fragment, zodat alleen nieuwe of gewijzigde stukken opnieuw worden berekend. Zonder geladen embedding-model (of met `HARNAS_EMBED_MODEL=off`) valt de app automatisch terug op alleen BM25.
 
 ---
@@ -98,7 +100,7 @@ Start de lokale server in [LM Studio](https://lmstudio.ai/) op `http://127.0.0.1
 python3 app.py
 ```
 
-Open daarna `http://127.0.0.1:8765` in je browser. Wil je de app ook binnen je lokale netwerk bereiken, start dan met `python3 app.py --lan`.
+Open daarna `http://127.0.0.1:8765` in je browser. Wil je de app ook binnen je lokale netwerk bereiken, start dan met `python3 app.py --lan`. Dat verkeer is onversleuteld (http); gebruik daarom `--token` (of `HARNAS_TOKEN`) voor een toegangstoken: de server print dan een link met `?token=…` die een cookie zet, en alle andere verzoeken zonder dat cookie worden geweigerd. Verzoeken worden één voor één aan LM Studio doorgegeven; wie moet wachten ziet dat in het scherm.
 
 ### Configuratie (omgevingsvariabelen)
 
@@ -125,12 +127,20 @@ Vergelijking op 12 Nederlandse praktijkvragen (NHG 1e/2e keus, kinderdosering in
 
 Conclusie uit deze test: het harnas tilt een lokaal 26B-model van 4/12 naar **11/12** met 0 gevaarlijke fouten en 5/5 exacte berekeningen, 100% offline. Ook het kleine `medgemma-2-e4b-it` (6,6 GB) klimt van 3/12 naar **9/12** met 5/5 exacte berekeningen, al blijft 26B-A4B sterker bij complexe contra-indicaties.
 
-## Tests
+## Tests en evaluatie
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 evaluatie/run.py
+python3 -m unittest discover -s tests -v          # unittests (geen LM Studio nodig)
+python3 evaluatie/run.py                          # alle taken incl. chat (vraagt LM Studio)
+python3 evaluatie/run.py --taak chat --id uwi_man # één taak of casus
+python3 evaluatie/retrieval.py                    # retrieval-meting zonder taalmodel (recall@k, MRR, comorbiditeit)
+python3 evaluatie/vergelijk.py                    # nieuwste run tegen de vorige: regressies, verbeteringen, tijden
 ```
+
+- `evaluatie/casussen/*.json`: casussen per taak. Casussen met `"vereist_volledig": true` gebruiken de lokaal geïmporteerde volledige NHG-tekst en worden zonder die bronnen overgeslagen.
+- `evaluatie/retrieval.py` meet of de juiste NHG-standaard in de zoekresultaten staat (71 casussen, ook lekentaal en comorbiditeit); `--analyse` neemt ook de LLM-zoektermenslag van de chat mee.
+- `evaluatie/vergelijk.py` eindigt met exitcode 1 bij regressies en is dus ook in een script te gebruiken.
+- Rode-vlagregels in `kennis/rodevlaggen.json` en `kennis/triage.json` staan op `"gecontroleerd": false` tot een huisarts ze heeft beoordeeld; de recent toegevoegde regels (EUG, torsio testis, psychose) zijn concepten.
 
 ---
 

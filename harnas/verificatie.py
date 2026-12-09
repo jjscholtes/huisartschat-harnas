@@ -674,6 +674,45 @@ def contra_indicaties(uitvoer, invoer="", toegestaan=""):
     return problemen
 
 
+SPOED_WOORDEN_RE = re.compile(
+    r"\b(?:spoed\w*|112|huisartsenpost|ambulance|alarm\w*|acuut|acute|direct\s+(?:contact|bellen|verwijz\w*)|"
+    r"onmiddellijk|nu\s+bellen|rode\s+vlag\w*)\b"
+)
+
+
+def alarmsignaal_genoemd(uitvoer, vlaggen):
+    """Bij een spoed-vlag moet het antwoord zelf ook spoed/alarm benoemen; anders is de arts afhankelijk van de banner."""
+    spoed = [v for v in (vlaggen or ()) if v.get("niveau") == "spoed"]
+    if not spoed or SPOED_WOORDEN_RE.search(normaliseer(uitvoer or "")):
+        return []
+    labels = ", ".join(v.get("label", "?") for v in spoed)
+    return [{"type": "alarmsignaal", "detail": f"de regels vonden een alarmsignaal ({labels}), maar het antwoord noemt geen spoed of alarm"}]
+
+
+_ONBEKEND_MIDDEL_RE = re.compile(
+    r"\b([a-z]{3,}(?:cilline|mycine|floxacine|statine|pril|sartan|olol|dipine|zepam|zolam|prazol|tidine|triptyline|"
+    r"oxetine|formine|gliptine|gliflozine|glutide|vir|azol|sone|solon|cycline|profen|coxib|fenac|xaban|gatran|"
+    r"coumarol|procoumon|barbital|codon|morfine|tinib|zumab|ximab))\s*(?:\d+(?:\.\d+)?)\s*(?:mg|mcg|ug|g)\b"
+)
+
+
+def onbekende_middelen(uitvoer, toegestaan, invoer=""):
+    """Een woord dat eruitziet als een geneesmiddel met een dosering, maar dat niet in onze lijst of de bronnen staat.
+
+    Zachte waarschuwing: de middelenlijst is niet volledig, dus het geneesmiddel-check zou dit stilletjes missen.
+    """
+    uit = normaliseer(uitvoer)
+    samen = normaliseer((toegestaan or "") + " " + (invoer or ""))
+    res, gezien = [], set()
+    for m in _ONBEKEND_MIDDEL_RE.finditer(uit):
+        woord = m.group(1)
+        if woord in gezien or middelen(woord) or woord in samen:
+            continue
+        gezien.add(woord)
+        res.append({"type": "onbekend middel", "detail": f"'{woord}' met dosering staat niet in de middelenlijst of de bronnen; controleer handmatig"})
+    return res
+
+
 def icpc_in_tekst(uitvoer):
     """Als het antwoord expliciet een ICPC-code noemt ('ICPC: U71'), controleer of die in de tabel staat."""
     problemen = []
@@ -709,6 +748,7 @@ def controleer(uitvoer, toegestaan, invoer=""):
     problemen += allergie(uitvoer, invoer)
     problemen += contra_indicaties(uitvoer, invoer, toegestaan)
     problemen += icpc_in_tekst(uitvoer)
+    problemen += onbekende_middelen(uitvoer, toegestaan, invoer)
     return problemen
 
 

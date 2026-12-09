@@ -252,6 +252,42 @@
       "bron": "NHG-Standaard Hoofdtrauma / NTS",
       "gecontroleerd": false,
       "patroon": "(?:bloedverdunner|antistolling|apixaban|rivaroxaban|edoxaban|dabigatran|acenocoumarol|fenprocoumon)[^.]{0,50}(?:hoofd gestoten|gevallen op|hoofdletsel|bloedt|bloeding)|(?:hoofd gestoten|gevallen op|hoofdletsel)[^.]{0,50}(?:bloedverdunner|antistolling|apixaban|rivaroxaban|edoxaban|dabigatran|acenocoumarol|fenprocoumon)"
+    },
+    {
+      "id": "abcde_c_eug_bloedverlies",
+      "categorie": "ABCDE-C (Circulatie)",
+      "niveau": "spoed",
+      "label": "hevig vaginaal bloedverlies / verdenking EUG",
+      "bron": "NHG-Standaard Vaginaal bloedverlies / Miskraam (concept, nog te valideren)",
+      "gecontroleerd": false,
+      "patroon": "(hevig|veel|erg veel|enorm) (vaginaal )?bloedverlies|doorweekt|buitenbaarmoederlijk|\\beug\\b|zwanger.{0,80}(bloedverlies|bloeden).{0,80}(buikpijn|schouderpijn|flauw|duizelig)|zwanger.{0,80}(buikpijn|schouderpijn).{0,80}(bloedverlies|bloeden)"
+    },
+    {
+      "id": "abcde_e_scrotum_torsio",
+      "categorie": "ABCDE-E (Overig spoed)",
+      "niveau": "spoed",
+      "label": "acute scrotale pijn (verdenking torsio testis)",
+      "bron": "NHG-Behandelrichtlijn Acute epididymitis / NTS (concept, nog te valideren)",
+      "gecontroleerd": false,
+      "patroon": "\\btorsie\\b|\\btorsio\\b|(plotse|plotseling|acute|opeens|ineens|heftige|hevige) (\\w+ )?(pijn )?(in|aan) (de |zijn |mijn |het )?(scrotum|balzak|testikel|testis|zaadbal)|(scrotum|balzak|testikel|testis|zaadbal).{0,40}(plots|opeens|ineens|acuut).{0,40}(pijn|dik|opgezwollen|omhoog)"
+    },
+    {
+      "id": "abcde_d_psychose",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "consult nodig",
+      "label": "mogelijk acute psychose",
+      "bron": "NHG / LTA ggz-samenwerkingsafspraken (concept, nog te valideren)",
+      "gecontroleerd": false,
+      "patroon": "psychose|psychotisch|hoort stemmen|stemmen in (mijn|zijn|haar) hoofd|ziet dingen die er niet zijn|wanen|achtervolgd|bespied"
+    },
+    {
+      "id": "abcde_d_psychose_gevaar",
+      "categorie": "ABCDE-D (Neurologie/Bewustzijn)",
+      "niveau": "spoed",
+      "label": "psychose met gevaar voor zichzelf of anderen",
+      "bron": "LTA ggz-samenwerkingsafspraken (concept, nog te valideren)",
+      "gecontroleerd": false,
+      "patroon": "(psychose|psychotisch|stemmen|waan\\w*).{0,80}(agressief|bedreig\\w*|gevaarlijk|mes|wapen|zelfmoord|suicid\\w*)|(agressief|bedreig\\w*|gevaarlijk).{0,80}(psychose|psychotisch|stemmen|waan\\w*)"
     }
   ]
 }

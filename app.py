@@ -6,8 +6,12 @@
 """
 
 import argparse
+import hmac
 import json
+import os
+import secrets
 import socket
+import threading
 import traceback
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +21,10 @@ from harnas import chat, kennis, llm, rodevlaggen, taken
 
 ROOT = Path(__file__).resolve().parent
 MAX_BODY = 1_000_000
+COOKIE = "harnas_token"
+
+# LM Studio verwerkt verzoeken één voor één; wie wacht ziet dat in het scherm in plaats van een hangende pagina
+_MODEL_SLOT = threading.Lock()
 
 
 class _BodyTeGroot(Exception):
@@ -54,6 +62,17 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
+    def _toegang_ok(self):
+        """Zonder --token altijd toegestaan; met token alleen met de juiste cookie."""
+        token = getattr(self.server, "token", None)
+        if not token:
+            return True
+        for deel in self.headers.get("Cookie", "").split(";"):
+            naam, _, waarde = deel.strip().partition("=")
+            if naam == COOKIE and hmac.compare_digest(waarde, token):
+                return True
+        return False
+
     def _lees_json(self):
         try:
             lengte = int(self.headers.get("Content-Length", 0))
@@ -69,11 +88,22 @@ class Handler(BaseHTTPRequestHandler):
         return data
 
     def do_GET(self):
-        pad = urllib.parse.urlparse(self.path).path
+        url = urllib.parse.urlparse(self.path)
+        pad = url.path
+        token = getattr(self.server, "token", None)
+        nieuw_cookie = False
+        if token:
+            gegeven = urllib.parse.parse_qs(url.query).get("token", [""])[0]
+            if gegeven and hmac.compare_digest(gegeven, token):
+                nieuw_cookie = True
+            elif not self._toegang_ok():
+                return self._json({"fout": "toegang geweigerd: open de link met ?token=… uit de serverconsole"}, 401)
         pagina = {"/": "chat.html", "/chat": "chat.html"}.get(pad)
         if pagina:
             body = (ROOT / "static" / pagina).read_bytes()
             self.send_response(200)
+            if nieuw_cookie:
+                self.send_header("Set-Cookie", f"{COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/")
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -105,17 +135,21 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         try:
-            if body.get("modus") == "patient":
-                gebeurtenissen = chat.patientbericht(berichten, body.get("info"), model=body.get("model"),
-                                                     denken=body.get("denken"))
-            elif body.get("modus") == "herstel":
-                gebeurtenissen = chat.herstel(berichten, body.get("problemen"), body.get("info"),
-                                              model=body.get("model"), denken=body.get("denken"))
-            else:
-                gebeurtenissen = chat.beantwoord(berichten, model=body.get("model"), denken=body.get("denken"))
-            for e in gebeurtenissen:
-                self.wfile.write((json.dumps(e, ensure_ascii=False) + "\n").encode("utf-8"))
+            if _MODEL_SLOT.locked():  # een ander verzoek gebruikt het model: meld dat meteen
+                self.wfile.write((json.dumps({"type": "wachtrij"}) + "\n").encode("utf-8"))
                 self.wfile.flush()
+            with _MODEL_SLOT:
+                if body.get("modus") == "patient":
+                    gebeurtenissen = chat.patientbericht(berichten, body.get("info"), model=body.get("model"),
+                                                         denken=body.get("denken"))
+                elif body.get("modus") == "herstel":
+                    gebeurtenissen = chat.herstel(berichten, body.get("problemen"), body.get("info"),
+                                                  model=body.get("model"), denken=body.get("denken"))
+                else:
+                    gebeurtenissen = chat.beantwoord(berichten, model=body.get("model"), denken=body.get("denken"))
+                for e in gebeurtenissen:
+                    self.wfile.write((json.dumps(e, ensure_ascii=False) + "\n").encode("utf-8"))
+                    self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):
             return
         except Exception as e:  # noqa: BLE001
@@ -129,6 +163,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._lokaal_verzoek():
             return self._json({"fout": "alleen lokale verzoeken toegestaan"}, 403)
+        if not self._toegang_ok():
+            return self._json({"fout": "toegang geweigerd"}, 401)
         pad = urllib.parse.urlparse(self.path).path
         if pad == "/api/chat":
             return self._chat()
@@ -137,7 +173,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"fout": "niet gevonden"}, 404)
         try:
             body = self._lees_json()
-            self._json(actie(body))
+            with _MODEL_SLOT:
+                resultaat = actie(body)
+            self._json(resultaat)
         except _BodyTeGroot as e:
             self._json({"fout": str(e)}, 413)
         except (KeyError, ValueError, json.JSONDecodeError) as e:
@@ -173,15 +211,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--lan", action="store_true", help="Ook bereikbaar op het lokale netwerk (thuis-wifi)")
+    ap.add_argument("--token", nargs="?", const="auto", default=os.environ.get("HARNAS_TOKEN"),
+                    help="Toegangstoken voor de webpagina (zonder waarde: willekeurig token); aanbevolen bij --lan")
     a = ap.parse_args()
     bind_host = "0.0.0.0" if a.lan else "127.0.0.1"
     srv = ThreadingHTTPServer((bind_host, a.port), Handler)
+    srv.token = (secrets.token_urlsafe(16) if a.token == "auto" else a.token) or None
     lan_url = ""
     if a.lan:
         lan_ip, extra = _lan_hosts()
         srv.toegestane_hosts = set(llm.LOKALE_HOSTS) | extra
         if lan_ip:
-            lan_url = f"  ·  LAN: http://{lan_ip}:{a.port}"
+            lan_url = f"  ·  LAN: http://{lan_ip}:{a.port}" + (f"/?token={srv.token}" if srv.token else "")
+    if a.lan:
+        print("LET OP: --lan stuurt verkeer onversleuteld (http) over het netwerk. Gebruik alleen op een vertrouwd "
+              "netwerk en met fictieve of geanonimiseerde gegevens."
+              + ("" if srv.token else " Tip: start met --token voor een toegangstoken."))
+    elif srv.token:
+        print(f"Toegangstoken actief: open http://127.0.0.1:{a.port}/?token={srv.token}")
     emb = kennis.embed_status()
     emb_info = emb["model"] or "uit"
     print(f"Chat op http://127.0.0.1:{a.port}{lan_url}  (model: {llm.MODEL}, embed: {emb_info}, LM Studio: {llm.BASE_URL})")

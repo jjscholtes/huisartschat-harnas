@@ -7,6 +7,8 @@ mogen het apparaat niet verlaten.
 import json
 import os
 import re
+import socket
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -36,16 +38,48 @@ def _url(pad):
     return url
 
 
+def _is_tijdelijk(fout):
+    """Verbindingsfout of 5xx: één herkansing waard. Een timeout niet (dat zou de wachttijd verdubbelen)."""
+    if isinstance(fout, urllib.error.HTTPError):
+        return fout.code >= 500
+    if isinstance(fout, (TimeoutError, socket.timeout)):
+        return False
+    if isinstance(fout, urllib.error.URLError):
+        return not isinstance(fout.reason, (TimeoutError, socket.timeout))
+    return isinstance(fout, ConnectionError)
+
+
+def _als_runtime_fout(e, timeout):
+    if isinstance(e, urllib.error.HTTPError):
+        return RuntimeError(f"LM Studio gaf HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
+    if isinstance(e, (TimeoutError, socket.timeout)) or (
+            isinstance(e, urllib.error.URLError) and isinstance(e.reason, (TimeoutError, socket.timeout))):
+        return RuntimeError(f"LM Studio reageerde niet binnen {timeout} s (timeout)")
+    if isinstance(e, urllib.error.URLError):
+        return RuntimeError(f"LM Studio niet bereikbaar op {BASE_URL}: {e.reason}")
+    return RuntimeError(f"LM Studio-fout: {e}")
+
+
+def _open_met_retry(req, timeout, pogingen=2, wacht=0.5):
+    """Open een verzoek; bij een tijdelijke fout één keer opnieuw na een korte pauze."""
+    for poging in range(1, pogingen + 1):
+        try:
+            return _OPENER.open(req, timeout=timeout)
+        except (urllib.error.URLError, OSError) as e:
+            if poging < pogingen and _is_tijdelijk(e):
+                time.sleep(wacht)
+                continue
+            raise _als_runtime_fout(e, timeout) from e
+
+
 def _post(pad, body, timeout):
     req = urllib.request.Request(_url(pad), data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json"})
     try:
-        with _OPENER.open(req, timeout=timeout) as r:
+        with _open_met_retry(req, timeout) as r:
             return json.load(r)
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"LM Studio gaf HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
-    except urllib.error.URLError as e:
-        raise RuntimeError(f"LM Studio niet bereikbaar op {BASE_URL}: {e.reason}")
+    except (TimeoutError, socket.timeout) as e:  # time-out tijdens het lezen van het antwoord
+        raise _als_runtime_fout(e, timeout) from e
 
 
 def strip_thinking(text):
@@ -178,12 +212,10 @@ def stream(messages, model=None, max_tokens=2000, temperature=0.0, timeout=120, 
     req = urllib.request.Request(_url("/chat/completions"), data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json"})
     try:
-        with _OPENER.open(req, timeout=timeout) as r:
+        with _open_met_retry(req, timeout) as r:
             yield from _strip_stream_thinking(_sse_deltas(r))
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"LM Studio gaf HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
-    except urllib.error.URLError as e:
-        raise RuntimeError(f"LM Studio niet bereikbaar op {BASE_URL}: {getattr(e, 'reason', e)}")
+    except (TimeoutError, socket.timeout) as e:
+        raise _als_runtime_fout(e, timeout) from e
 
 
 def embed(texts, model, timeout=120):

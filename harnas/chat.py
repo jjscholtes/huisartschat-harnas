@@ -127,28 +127,30 @@ def _strip_bericht_tags(stream):
 
 
 def _zoek(vraag, vlaggen=()):
-    b = kennis.bronnen()
-    hits = b.zoek(vraag, k=4, soorten=kennis.NHG)
-    if hits and b.beste_kern_bm(vraag, hits) == 0.0:
-        for soorten in (kennis.AANVULLEND, kennis.FK):
-            alt_hits = b.zoek(vraag, k=3, soorten=soorten)
-            if alt_hits and b.beste_kern_bm(vraag, alt_hits) > 0.0:
-                return b.vul_tabellen_aan(alt_hits, max_extra=2)
-    if hits:
-        if taken._is_med_vraag(vraag):
-            hits += b.zoek(vraag, k=1, soorten=kennis.FK)
-    else:
-        hits = b.zoek(vraag, k=3, soorten=kennis.AANVULLEND)
-        if not hits:
-            hits = b.zoek(vraag, k=3, soorten=kennis.FK)
-        if not hits:
-            hits = b.zoek(vraag, k=3, soorten=kennis.SPECIALIST)
-    if any(v.get("id") == "abcde_c_borst" for v in (vlaggen or ())):
-        acs_hits = b.zoek("acuut coronair syndroom pijn op de borst spoed", k=2, soorten=kennis.NHG)
-        if acs_hits:
-            gezien = {f.get("id") for f, _, _ in acs_hits}
-            hits = acs_hits + [h for h in hits if h[0].get("id") not in gezien]
-    return b.vul_tabellen_aan(hits, max_extra=2)
+    """Zelfde zoekroute als de taken (taken._zoek), met het chat-profiel."""
+    return taken._zoek(vraag, "chat", vlaggen=vlaggen)
+
+
+# problemen waarbij de arts niet hoeft te wachten op een handmatige klik: één keer automatisch herschrijven
+HARDE_PROBLEMEN = {"allergie", "contra-indicatie", "interactie", "alarmsignaal"}
+
+
+def _feedback(problemen, is_brief):
+    lijst = "\n".join(f"- {p.get('detail', p)}" if isinstance(p, dict) else f"- {p}" for p in (problemen or []))
+    if is_brief:
+        return (
+            "De automatische controle vond deze problemen in je concept-verwijsbrief:\n"
+            f"{lijst or '- Gebruik uitsluitend feiten uit het gesprek.'}\n\n"
+            "Herschrijf de verwijsbrief (HASP-opzet) en gebruik uitsluitend gegevens, getallen en medicatie "
+            "uit het gesprek. Zet 'niet vermeld' bij ontbrekende gegevens en gebruik geen bronverwijzingen in blokhaken."
+        )
+    return (
+        "De automatische controle vond deze problemen in je vorige antwoord:\n"
+        f"{lijst or '- Controleer alle getallen en geneesmiddelen tegen de bronnen.'}\n\n"
+        "Herschrijf je antwoord volledig. Gebruik uitsluitend getallen, doseringen en geneesmiddelen uit de "
+        "aangeleverde bronnen [B..], rekenresultaten [R..] of de gebruikersinvoer. Laat niet-onderbouwde details weg "
+        "en behoud de bronverwijzingen [B1], [R1], enz."
+    )
 
 
 def beantwoord(geschiedenis, model=None, denken=None):
@@ -156,11 +158,13 @@ def beantwoord(geschiedenis, model=None, denken=None):
     {"type": "info", rode_vlaggen, bronnen, berekeningen} → {"type": "tekst", "delta"}… → {"type": "klaar", controle, tijd_s}
     """
     t0 = time.time()
+    sw = taken.Stopwatch()
     bericht = geschiedenis[-1]["content"]
     vraag = _zoekvraag(geschiedenis)
     gesprek = "\n".join(m["content"] for m in geschiedenis if m.get("role") == "user")
     extra_vlaggen, uit_te_vragen = rodevlaggen.triage_vangnet(bericht)
     vlaggen = _combineer_vlaggen(rodevlaggen.zoek(bericht), extra_vlaggen)
+    sw.stap("rode vlaggen")
 
     is_brief = _is_brief_vraag(bericht)
     hits, rek = [], []
@@ -182,6 +186,7 @@ def beantwoord(geschiedenis, model=None, denken=None):
             if heeft_reken:
                 rek = [rekentools.voer_uit(x.get("tool"), x.get("invoer")) for x in a.get("berekeningen", [])]
 
+    sw.stap("zoeken en rekenen")
     bronblok = taken._bronblok(hits, rek)
     yield {"type": "info", "rode_vlaggen": vlaggen, "bronnen": taken._bronnen_json(hits),
            "fk_links": [] if is_brief else kennis.fk_links(hits, vraag), "berekeningen": rek}
@@ -220,17 +225,45 @@ def beantwoord(geschiedenis, model=None, denken=None):
     bron_prefix = "" if (is_brief and not rek) else f"Bronnen:\n{bronblok}\n"
     messages.append({"role": "user", "content": f"{bron_prefix}{vlagtekst}{rekfout}{achtergrond}\n\n{_bericht(bericht)}".lstrip()})
 
+    toegestaan = (taken._bronblok([], rek) if is_brief else bronblok) + extra_toegestaan
+    if is_brief and toegestaan == "(geen bronnen gevonden)":
+        toegestaan = ""
+    if not is_brief:
+        toegestaan += "\n112"  # spoedadvies noemt 112; staat in de opdracht, niet in de bronnen (zoals bij e-consult)
+
+    def _controle(tekst):
+        res = verificatie.controleer(tekst, toegestaan, gesprek)
+        if not is_brief:
+            res += verificatie.alarmsignaal_genoemd(tekst, vlaggen)
+        return res
+
     antwoord = ""
     for delta in _strip_bericht_tags(llm.stream(messages, model=model, denken=denken)):
         antwoord += delta
         yield {"type": "tekst", "delta": delta}
+    sw.stap("antwoord schrijven")
+    problemen = _controle(antwoord)
+    sw.stap("controle")
 
-    toegestaan = (taken._bronblok([], rek) if is_brief else bronblok) + extra_toegestaan
-    if is_brief and toegestaan == "(geen bronnen gevonden)":
-        toegestaan = ""
-    problemen = verificatie.controleer(antwoord, toegestaan, gesprek)
+    auto_herstel = False
+    if any(p.get("type") in HARDE_PROBLEMEN for p in problemen):
+        # harde veiligheidsfout: één keer automatisch herschrijven met de melding als feedback
+        auto_herstel = True
+        yield {"type": "vervang", "reden": "; ".join(p["detail"] for p in problemen if p.get("type") in HARDE_PROBLEMEN)}
+        feedback = _feedback(problemen, is_brief)
+        if any(p.get("type") == "alarmsignaal" for p in problemen):
+            feedback += "\nBenoem de alarmsignalen en het spoedadvies direct bovenaan."
+        herhaal = messages + [{"role": "assistant", "content": antwoord}, {"role": "user", "content": feedback}]
+        antwoord = ""
+        for delta in _strip_bericht_tags(llm.stream(herhaal, model=model, denken=denken)):
+            antwoord += delta
+            yield {"type": "tekst", "delta": delta}
+        sw.stap("automatisch herschreven")
+        problemen = _controle(antwoord)
+        sw.stap("controle na herstel")
+
     yield {"type": "klaar", "controle": {"ok": not problemen, "problemen": problemen},
-           "tijd_s": round(time.time() - t0, 1)}
+           "auto_herstel": auto_herstel, "stappen": sw.stappen, "tijd_s": round(time.time() - t0, 1)}
 
 
 PATIENT_SYSTEEM = (
@@ -294,22 +327,7 @@ def herstel(geschiedenis, problemen, info=None, model=None, denken=None):
     bronnen_lijst = info.get("bronnen") or []
     is_brief = _is_brief_vraag(vraag) and not bronnen_lijst
     bronblok = taken._bronblok(_hits_uit_json(bronnen_lijst), rek)
-    lijst = "\n".join(f"- {p.get('detail', p)}" if isinstance(p, dict) else f"- {p}" for p in (problemen or []))
-    if is_brief:
-        feedback = (
-            "De automatische controle vond deze problemen in je concept-verwijsbrief:\n"
-            f"{lijst or '- Gebruik uitsluitend feiten uit het gesprek.'}\n\n"
-            "Herschrijf de verwijsbrief (HASP-opzet) en gebruik uitsluitend gegevens, getallen en medicatie "
-            "uit het gesprek. Zet 'niet vermeld' bij ontbrekende gegevens en gebruik geen bronverwijzingen in blokhaken."
-        )
-    else:
-        feedback = (
-            "De automatische controle vond deze problemen in je vorige antwoord:\n"
-            f"{lijst or '- Controleer alle getallen en geneesmiddelen tegen de bronnen.'}\n\n"
-            "Herschrijf je antwoord volledig. Gebruik uitsluitend getallen, doseringen en geneesmiddelen uit de "
-            "aangeleverde bronnen [B..], rekenresultaten [R..] of de gebruikersinvoer. Laat niet-onderbouwde details weg "
-            "en behoud de bronverwijzingen [B1], [R1], enz."
-        )
+    feedback = _feedback(problemen, is_brief)
     messages = [
         {"role": "system", "content": BRIEF_SYSTEEM if is_brief else SYSTEEM},
         {"role": "user", "content": f"Bronnen:\n{bronblok}\n\n{_bericht(vraag)}"},

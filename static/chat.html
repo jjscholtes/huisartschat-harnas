@@ -494,6 +494,10 @@ async function stuur(tekst) {
         info = e;
         if (e.rode_vlaggen.length) el.querySelector(".alarmen").innerHTML =
           `<div class="alarm"><svg width="18" height="18"><use href="#i-alarm"/></svg>Mogelijk alarmsignaal: ${e.rode_vlaggen.map(v => esc(v.label)).join(", ")}</div>`;
+      } else if (e.type === "wachtrij") {
+        inhoud.innerHTML = '<em style="color:var(--zacht)">Wachten tot het model vrij is…</em>';
+      } else if (e.type === "vervang") {
+        antwoord = ""; inhoud.innerHTML = '<em style="color:var(--zacht)">Controle vond een veiligheidsprobleem; antwoord wordt automatisch herschreven…</em>';
       } else if (e.type === "tekst") {
         const volg = isOnderaan();
         antwoord += e.delta; inhoud.innerHTML = opmaak(antwoord);
@@ -550,7 +554,9 @@ function voetHtml(e, info) {
   const c = e.controle;
   let h = c.ok ? `<span class="controle ok">✓ Getallen en middelen gecontroleerd tegen de bronnen</span>`
                : `<span class="controle fout">⚠ Controleer: ${c.problemen.map(p => esc(p.detail)).join("; ")}</span>`;
-  h += `<span class="meta">${e.tijd_s} s</span><span class="acties"><button onclick="kopieer(this)">kopieer</button></span>`;
+  if (e.auto_herstel) h += `<span class="meta">↻ automatisch herschreven na controle</span>`;
+  const stappen = (e.stappen || []).map(x => `${x.stap}: ${x.s} s`).join(" · ");
+  h += `<span class="meta" title="${esc(stappen)}">${e.tijd_s} s</span><span class="acties"><button onclick="kopieer(this)">kopieer</button></span>`;
   const bronnen = info?.bronnen || [], fk = info?.fk_links || [], rek = (info?.berekeningen || []).filter(r => r.uitkomst || r.fout);
   if (bronnen.length || rek.length || fk.length) {
     let rNr = 0;
