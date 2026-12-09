@@ -1,6 +1,6 @@
 # HuisartsChat
 
-Een lokaal framework voor het verwerken van medische vragen, gebouwd rond [MedGemma 2](https://developers.google.com/health-ai-developer-foundations/medgemma) van Google (standaard `medgemma-2-26b-a4b-it` via [LM Studio](https://lmstudio.ai/)). Alles draait lokaal op je eigen machine met alleen de Python-standaardbibliotheek — zonder externe cloud-API's.
+Een lokaal framework voor het verwerken van medische vragen, gebouwd rond [MedGemma 2](https://developers.google.com/health-ai-developer-foundations/medgemma) van Google (standaard `medgemma-2-26b-a4b-it` via [LM Studio](https://lmstudio.ai/)). Alles draait lokaal, zonder externe cloud-API's.
 
 In plaats van een taalmodel uit eigen geheugen te laten antwoorden, stuurt HuisartsChat elke vraag door een vaste veiligheidspijplijn:
 
