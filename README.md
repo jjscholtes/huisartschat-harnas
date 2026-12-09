@@ -67,6 +67,25 @@ De regie ligt bij Python-code, niet bij het taalmodel. Veiligheidsstappen draaie
 
 ---
 
+## Vereisten
+
+### Software
+- **Python 3.10+** (geen extra packages nodig)
+- **[LM Studio](https://lmstudio.ai/)** met de lokale server ingeschakeld (`http://127.0.0.1:1234`)
+
+### Modellen & hardware
+
+| Model | Rol | Schijfruimte | Aanbevolen RAM / VRAM |
+| :--- | :--- | :--- | :--- |
+| **`medgemma-2-26b-a4b-it`** *(4-bit, standaard)* | Taalmodel (MoE, ~4B actief) | ~17 GB | **24–32 GB** *(bijv. Apple Silicon Mac met 24–32 GB of 24 GB GPU; 8-bit vraagt ~36 GB)* |
+| **`medgemma-2-e4b-it`** *(lichter alternatief)* | Taalmodel (compact) | ~3–5 GB | **8–16 GB** |
+| **`BAAI/bge-m3`** *(optioneel)* | Embedding-model (`568M`) | ~0,5–1,2 GB | **~1–2 GB extra** *(zonder embedding-model valt zoeken terug op BM25)* |
+
+> [!TIP]
+> Omdat `medgemma-2-26b-a4b-it` een *Mixture-of-Experts*-model is, moeten alle 26B-gewichten in het geheugen passen, maar zijn er per token slechts ~4B parameters actief — daardoor draait het op een 24–32 GB systeem opvallend vlot. Heb je minder geheugen beschikbaar, kies dan `medgemma-2-e4b-it` via `HARNAS_MODEL`.
+
+---
+
 ## Aan de slag
 
 ### 1. Start LM Studio
