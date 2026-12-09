@@ -1,0 +1,528 @@
+[
+ {
+  "id": "scabies",
+  "vraag": "Wat is het beleid bij scabiës?",
+  "verwacht": [
+   "Scabiës"
+  ]
+ },
+ {
+  "id": "gordelroos",
+  "vraag": "Behandeling van gordelroos bij een 60-jarige",
+  "verwacht": [
+   "Gordelroos"
+  ]
+ },
+ {
+  "id": "waterpokken",
+  "vraag": "Kind met waterpokken, wat adviseer je?",
+  "verwacht": [
+   "Waterpokken"
+  ]
+ },
+ {
+  "id": "tekenbeet",
+  "vraag": "Tekenbeet met erythema migrans, antibiotica nodig?",
+  "verwacht": [
+   "Tekenbeet"
+  ]
+ },
+ {
+  "id": "tetanus",
+  "vraag": "Tetanusprofylaxe na een bijtwond",
+  "verwacht": [
+   "Tetanusprofylaxe",
+   "Traumatische wonden"
+  ]
+ },
+ {
+  "id": "acs",
+  "vraag": "Verdenking acuut coronair syndroom bij pijn op de borst",
+  "verwacht": [
+   "Acuut coronair syndroom"
+  ]
+ },
+ {
+  "id": "af",
+  "vraag": "Antistolling bij atriumfibrilleren",
+  "verwacht": [
+   "Atriumfibrilleren"
+  ]
+ },
+ {
+  "id": "dm2_hba1c",
+  "vraag": "Streefwaarde HbA1c bij diabetes mellitus type 2",
+  "verwacht": [
+   "Diabetes mellitus type 2"
+  ]
+ },
+ {
+  "id": "dvt",
+  "vraag": "Wells-score bij verdenking diepe veneuze trombose",
+  "verwacht": [
+   "Diepveneuze trombose"
+  ]
+ },
+ {
+  "id": "sinusitis",
+  "vraag": "Antibiotica bij acute rhinosinusitis",
+  "verwacht": [
+   "Acute rhinosinusitis"
+  ]
+ },
+ {
+  "id": "keelpijn",
+  "vraag": "Wanneer antibiotica bij acute keelpijn?",
+  "verwacht": [
+   "Acute keelpijn"
+  ]
+ },
+ {
+  "id": "hoesten",
+  "vraag": "Acuut hoesten bij een volwassene, wanneer antibiotica?",
+  "verwacht": [
+   "Acuut hoesten"
+  ]
+ },
+ {
+  "id": "copd",
+  "vraag": "Behandeling van een COPD-exacerbatie",
+  "verwacht": [
+   "COPD"
+  ]
+ },
+ {
+  "id": "astma_kind",
+  "vraag": "Onderhoudsbehandeling bij astma bij kinderen",
+  "verwacht": [
+   "Astma bij kinderen"
+  ]
+ },
+ {
+  "id": "hartfalen",
+  "vraag": "Diagnostiek van hartfalen met NT-proBNP",
+  "verwacht": [
+   "Hartfalen"
+  ]
+ },
+ {
+  "id": "hoofdpijn",
+  "vraag": "Migraine profylaxe",
+  "verwacht": [
+   "Hoofdpijn"
+  ]
+ },
+ {
+  "id": "duizelig",
+  "vraag": "BPPV manoeuvre van Epley bij duizeligheid",
+  "verwacht": [
+   "Duizeligheid"
+  ]
+ },
+ {
+  "id": "depressie",
+  "vraag": "Behandeling van een depressie met een SSRI",
+  "verwacht": [
+   "Depressie"
+  ]
+ },
+ {
+  "id": "angst",
+  "vraag": "Behandeling van een angststoornis",
+  "verwacht": [
+   "Angst"
+  ]
+ },
+ {
+  "id": "slaap",
+  "vraag": "Slaapmedicatie bij slaapproblemen",
+  "verwacht": [
+   "Slaapproblemen"
+  ]
+ },
+ {
+  "id": "lagerug",
+  "vraag": "Beleid bij aspecifieke lagerugpijn",
+  "verwacht": [
+   "Aspecifieke lagerugpijn"
+  ]
+ },
+ {
+  "id": "radiculair",
+  "vraag": "Hernia met uitstralende pijn in het been",
+  "verwacht": [
+   "Lumbosacraal radiculair syndroom"
+  ]
+ },
+ {
+  "id": "schouder",
+  "vraag": "Subacromiale schouderklachten",
+  "verwacht": [
+   "Schouderklachten"
+  ]
+ },
+ {
+  "id": "knie",
+  "vraag": "Niet-traumatische knieklachten bij een volwassene",
+  "verwacht": [
+   "Niet-traumatische knieklachten"
+  ]
+ },
+ {
+  "id": "enkel",
+  "vraag": "Enkelbandletsel, wanneer röntgenfoto (Ottawa ankle rules)?",
+  "verwacht": [
+   "Enkelbandletsel"
+  ]
+ },
+ {
+  "id": "eczeem",
+  "vraag": "Eczeem bij een kind behandelen met corticosteroïden",
+  "verwacht": [
+   "Eczeem"
+  ]
+ },
+ {
+  "id": "acne",
+  "vraag": "Acne behandeling met benzoylperoxide",
+  "verwacht": [
+   "Acne"
+  ]
+ },
+ {
+  "id": "psoriasis",
+  "vraag": "Behandeling van psoriasis",
+  "verwacht": [
+   "Psoriasis"
+  ]
+ },
+ {
+  "id": "rood_oog",
+  "vraag": "Rood oog met conjunctivitis",
+  "verwacht": [
+   "Rood oog"
+  ]
+ },
+ {
+  "id": "otitis_externa",
+  "vraag": "Otitis externa behandeling met oordruppels",
+  "verwacht": [
+   "Otitis externa"
+  ]
+ },
+ {
+  "id": "oma",
+  "vraag": "Otitis media acuta bij een kind",
+  "verwacht": [
+   "Otitis media acuta"
+  ]
+ },
+ {
+  "id": "gastro",
+  "vraag": "Gastro-enteritis bij een kind met uitdroging",
+  "verwacht": [
+   "Gastro-enteritis"
+  ]
+ },
+ {
+  "id": "obstipatie",
+  "vraag": "Obstipatie behandelen met laxeermiddelen",
+  "verwacht": [
+   "Obstipatie"
+  ]
+ },
+ {
+  "id": "pds",
+  "vraag": "Prikkelbaredarmsyndroom",
+  "verwacht": [
+   "Prikkelbaredarmsyndroom"
+  ]
+ },
+ {
+  "id": "fluor",
+  "vraag": "Fluor vaginalis door candida",
+  "verwacht": [
+   "Fluor vaginalis"
+  ]
+ },
+ {
+  "id": "anticonceptie",
+  "vraag": "Anticonceptiekeuze bij een jonge vrouw",
+  "verwacht": [
+   "Anticonceptie"
+  ]
+ },
+ {
+  "id": "zwangerschap",
+  "vraag": "Controles tijdens zwangerschap en kraamperiode",
+  "verwacht": [
+   "Zwangerschap en kraamperiode"
+  ]
+ },
+ {
+  "id": "soa",
+  "vraag": "Soa-consult bij chlamydia",
+  "verwacht": [
+   "Het soa-consult"
+  ]
+ },
+ {
+  "id": "cni",
+  "vraag": "Chronische nierschade en eGFR",
+  "verwacht": [
+   "Chronische nierschade"
+  ]
+ },
+ {
+  "id": "cvrm",
+  "vraag": "Statine bij cardiovasculair risicomanagement",
+  "verwacht": [
+   "Cardiovasculair risicomanagement"
+  ]
+ },
+ {
+  "id": "uwi_man",
+  "vraag": "Urineweginfectie bij een man",
+  "verwacht": [
+   "Urineweginfecties"
+  ]
+ },
+ {
+  "id": "mictie",
+  "vraag": "Mictieklachten bij mannen met prostaatklachten",
+  "verwacht": [
+   "Mictieklachten bij mannen"
+  ]
+ },
+ {
+  "id": "koorts_kind",
+  "vraag": "Kind met koorts, wanneer zien?",
+  "verwacht": [
+   "Kinderen met koorts"
+  ]
+ },
+ {
+  "id": "anemie",
+  "vraag": "Anemie door ijzertekort",
+  "verwacht": [
+   "Anemie"
+  ]
+ },
+ {
+  "id": "schildklier",
+  "vraag": "Hypothyreoïdie en TSH",
+  "verwacht": [
+   "Schildklieraandoeningen"
+  ]
+ },
+ {
+  "id": "roken",
+  "vraag": "Stoppen met roken medicamenteus",
+  "verwacht": [
+   "Stoppen met roken"
+  ]
+ },
+ {
+  "id": "hoofdtrauma",
+  "vraag": "Hoofdtrauma bij een kind, wanneer CT?",
+  "verwacht": [
+   "Hoofdtrauma"
+  ]
+ },
+ {
+  "id": "beroerte",
+  "vraag": "Beroerte en TIA",
+  "verwacht": [
+   "Beroerte"
+  ]
+ },
+ {
+  "id": "influenza",
+  "vraag": "Influenza en oseltamivir",
+  "verwacht": [
+   "Influenza"
+  ]
+ },
+ {
+  "id": "vag_bloed",
+  "vraag": "Vaginaal bloedverlies bij een vrouw",
+  "verwacht": [
+   "Vaginaal bloedverlies"
+  ]
+ },
+ {
+  "id": "adhd",
+  "vraag": "ADHD diagnostiek en behandeling",
+  "verwacht": [
+   "ADHD"
+  ]
+ },
+ {
+  "id": "burnout",
+  "vraag": "Overspanning en burn-out",
+  "verwacht": [
+   "Overspanning en burn-out"
+  ]
+ },
+ {
+  "id": "bedplassen",
+  "vraag": "Bedplassen bij een kind, alarmtraining",
+  "verwacht": [
+   "Bedplassen"
+  ]
+ },
+ {
+  "id": "dermatomycose",
+  "vraag": "Schimmelinfectie van de huid, dermatomycose",
+  "verwacht": [
+   "Dermatomycosen"
+  ]
+ },
+ {
+  "id": "brandwond",
+  "vraag": "Behandeling van brandwonden",
+  "verwacht": [
+   "Brandwonden"
+  ]
+ },
+ {
+  "id": "visus",
+  "vraag": "Visusklachten bij een oudere",
+  "verwacht": [
+   "Visusklachten"
+  ]
+ },
+ {
+  "id": "steen",
+  "vraag": "Nierkoliek door urinesteenlijden",
+  "verwacht": [
+   "Urinesteenlijden"
+  ]
+ },
+ {
+  "id": "diverticulitis",
+  "vraag": "Diverticulitis behandeling",
+  "verwacht": [
+   "Diverticulitis"
+  ]
+ },
+ {
+  "id": "rectaal",
+  "vraag": "Rectaal bloedverlies",
+  "verwacht": [
+   "Rectaal bloedverlies"
+  ]
+ },
+ {
+  "id": "lek_oor",
+  "vraag": "Mijn kind heeft oorpijn en koorts",
+  "verwacht": [
+   "Otitis media acuta"
+  ]
+ },
+ {
+  "id": "lek_blaas",
+  "vraag": "Ik heb een blaasontsteking, brandend gevoel bij het plassen",
+  "verwacht": [
+   "Urineweginfecties"
+  ]
+ },
+ {
+  "id": "lek_rug",
+  "vraag": "Ik heb ineens last van mijn rug na het tillen",
+  "verwacht": [
+   "Aspecifieke lagerugpijn"
+  ]
+ },
+ {
+  "id": "lek_keel",
+  "vraag": "Ik heb al drie dagen keelpijn en moeite met slikken",
+  "verwacht": [
+   "Acute keelpijn"
+  ]
+ },
+ {
+  "id": "lek_hoest",
+  "vraag": "Ik hoest al een week en heb slijm",
+  "verwacht": [
+   "Acuut hoesten"
+  ]
+ },
+ {
+  "id": "lek_suiker",
+  "vraag": "Mijn bloedsuiker is te hoog, ik heb suikerziekte",
+  "verwacht": [
+   "Diabetes mellitus type 2"
+  ]
+ },
+ {
+  "id": "lek_bloeddruk",
+  "vraag": "Mijn bloeddruk is te hoog en ik wil weten of ik pillen nodig heb",
+  "verwacht": [
+   "Cardiovasculair risicomanagement"
+  ]
+ },
+ {
+  "id": "lek_wond",
+  "vraag": "Ik ben gebeten door een hond, wat moet ik doen?",
+  "verwacht": [
+   "Traumatische wonden"
+  ]
+ },
+ {
+  "id": "co_uwi_cni",
+  "vraag": "Vrouw met cystitis en creatinine 160 µmol/l, welk antibioticum?",
+  "verwacht_alle": [
+   "Urineweginfecties",
+   "Chronische nierschade"
+  ]
+ },
+ {
+  "id": "co_dm_cvrm",
+  "vraag": "Patiënt met diabetes mellitus type 2 en hoge bloeddruk, wanneer behandelen met bloeddrukverlager?",
+  "verwacht_alle": [
+   "Diabetes mellitus type 2",
+   "Cardiovasculair risicomanagement"
+  ]
+ },
+ {
+  "id": "co_af_cni",
+  "vraag": "Atriumfibrilleren en eGFR 35, welke antistolling en welke dosering?",
+  "verwacht_alle": [
+   "Atriumfibrilleren",
+   "Chronische nierschade"
+  ]
+ },
+ {
+  "id": "co_astma_zwanger",
+  "vraag": "Zwangere vrouw met astma, onderhoudsmedicatie aanpassen?",
+  "verwacht_alle": [
+   "Astma bij volwassenen",
+   "Zwangerschap en kraamperiode"
+  ]
+ },
+ {
+  "id": "co_dm_egfr",
+  "vraag": "Patiënt met diabetes mellitus type 2 en eGFR 40, wat is het beleid voor de glucoseverlagende medicatie?",
+  "verwacht_alle": [
+   "Diabetes mellitus type 2",
+   "Chronische nierschade"
+  ]
+ },
+ {
+  "id": "co_pneu_nier",
+  "vraag": "Pneumonie bij een patiënt met creatinine 190 µmol/l, welk antibioticum en welke dosering?",
+  "verwacht_alle": [
+   "Acuut hoesten",
+   "Chronische nierschade"
+  ]
+ },
+ {
+  "id": "co_hyp_creat",
+  "vraag": "Hypertensie bij een patiënt met creatinine 140 µmol/l, welke bloeddrukverlager?",
+  "verwacht_alle": [
+   "Cardiovasculair risicomanagement",
+   "Chronische nierschade"
+  ]
+ }
+]

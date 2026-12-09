@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Testrunner: draait de casussen per taak en geeft een scoretabel.
 
-  python3 evaluatie/run.py                         # alle taken
+  python3 evaluatie/run.py                         # alle taken, inclusief chat (het echte productiepad)
   python3 evaluatie/run.py --taak vraag            # één taak
   python3 evaluatie/run.py --taak vraag --baseline # NHG-vragen zonder bronnen (vergelijking)
   python3 evaluatie/run.py --model google/gemma-4-26b-a4b   # controlemodel
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from harnas import chat, llm, rodevlaggen, taken  # noqa: E402
-from harnas.verificatie import middelen, normaliseer  # noqa: E402
+from harnas.verificatie import AFRAAD_RE, middelen, normaliseer  # noqa: E402
 
 CASUSSEN = ROOT / "evaluatie" / "casussen"
 RESULTATEN = ROOT / "evaluatie" / "resultaten"
@@ -79,7 +79,9 @@ def beoordeel(taak, c, r):
         check_tekst(tekst, c, fouten)
         for m in c.get("mag_niet_middel", []):
             zinnen = re.split(r"(?<=[.!?])\s+|\n", res["antwoord_patient"] + "\n" + res["soep"].get("P", ""))
-            if m in middelen(" ".join(z for z in zinnen if "allergi" not in normaliseer(z))):
+            # zinnen over de allergie zelf en ontraden middelen ('vermijd ibuprofen') tellen niet als advies
+            if m in middelen(" ".join(z for z in zinnen
+                                      if "allergi" not in normaliseer(z) and not AFRAAD_RE.search(normaliseer(z)))):
                 fouten.append(f"noemt {m} ondanks allergie")
         for verboden in c.get("mag_niet_in_plan", []):
             if bevat(res["soep"].get("P", ""), [verboden]):
@@ -134,12 +136,13 @@ def main():
     denken = llm.DENKEN if a.denken is None else ("" if a.denken == "aan" else "none")
 
     ids = set(filter(None, a.id.split(",")))
-    lijst = ["vraag", "econsult", "verwijsbrief", "triage"] if a.taak == "alles" else [a.taak]
+    lijst = ["chat", "vraag", "econsult", "verwijsbrief", "triage"] if a.taak == "alles" else [a.taak]
     alle, samenvatting = [], []
     print(f"Model: {a.model}  denken: {'uit' if denken else 'aan'}{'  (baseline: zonder bronnen)' if a.baseline else ''}\n", flush=True)
     for taak in lijst:
+        volledig = (ROOT / "kennis" / "nhg_volledig.json").exists()
         casussen = [c for c in json.loads((CASUSSEN / f"{'vraag' if taak == 'chat' else taak}.json").read_text(encoding="utf-8"))
-                    if not ids or c["id"] in ids]
+                    if (not ids or c["id"] in ids) and (volledig or not c.get("vereist_volledig"))]
         if not casussen:
             continue
         goed, ctrl_ok, tijden = 0, 0, []

@@ -417,7 +417,7 @@ class TestRekentools(unittest.TestCase):
 
         taken._ZONDER_SCHEMA_MODELLEN.discard("test-model")
         with mock.patch.object(llm, "chat", side_effect=[
-            RuntimeError("finish_reason=length"),
+            RuntimeError("Model gaf geen geldige JSON (finish_reason=length): {"),
             '```json\n{"samenvatting": "eGFR", "zoektermen": ["cystitis"], "berekeningen": [{"tool": "ckd_epi_2021", "invoer": {"leeftijd": 78, "creatinine": 160, "geslacht": "vrouw"}}]}\n```',
         ]):
             res_fb = taken.analyse("Bereken eGFR bij creatinine 160", "test-model")
@@ -428,6 +428,19 @@ class TestRekentools(unittest.TestCase):
             res = taken.analyse("Bereken eGFR bij creatinine 160", "test-model")
         self.assertEqual(res["berekeningen"], [])
         self.assertIn("timeout", res["fout"])
+
+    def test_timeout_schakelt_schema_modus_niet_uit(self):
+        taken._ZONDER_SCHEMA_MODELLEN.discard("tijdelijk-model")
+        goed = {"samenvatting": "", "zoektermen": [], "berekeningen": []}
+        with mock.patch.object(llm, "chat", side_effect=[RuntimeError("LM Studio reageerde niet binnen 30 s (timeout)"),
+                                                          '{"samenvatting": "", "zoektermen": [], "berekeningen": []}']):
+            res = taken.analyse("Bereken eGFR bij creatinine 160", "tijdelijk-model")
+        self.assertEqual(res["berekeningen"], [])
+        self.assertNotIn("tijdelijk-model", taken._ZONDER_SCHEMA_MODELLEN)  # een time-out is tijdelijk
+        # een volgende aanroep probeert het schema weer
+        with mock.patch.object(llm, "chat", return_value=goed) as m:
+            taken.analyse("Bereken eGFR bij creatinine 160", "tijdelijk-model")
+        self.assertIsNotNone(m.call_args.kwargs.get("schema"))
         taken._ZONDER_SCHEMA_MODELLEN.discard("test-model")
 
 
@@ -463,6 +476,8 @@ class TestKennis(unittest.TestCase):
             ])
             vragen = json.loads((ROOT / "evaluatie" / "casussen" / "vraag.json").read_text(encoding="utf-8"))
             for c in vragen:
+                if c.get("vereist_volledig"):  # casussen die de volledige (lokaal geïmporteerde) NHG-tekst nodig hebben
+                    continue
                 nhg_hits = b.zoek(c["vraag"], k=5, soorten=kennis.NHG)
                 if c.get("niet_gevonden"):
                     self.assertEqual(nhg_hits, [], f"onverwachte NHG-hits voor {c['id']}")
@@ -902,6 +917,138 @@ class TestTakenEnChat(unittest.TestCase):
         ]
         div = fake._diversifieer_standaarden([0, 1, 2, 3, 4], k=4, soorten=kennis.NHG, max_per_std=2)
         self.assertEqual(div[:4], [0, 1, 3, 4])
+
+
+class TestVerbeterronde(unittest.TestCase):
+    """Tests voor: nieuwe rode vlaggen, merge-diversificatie, alarmcontrole, onbekende middelen, retry, auto-herstel, token."""
+
+    def test_nieuwe_rode_vlaggen_en_geen_vals_alarm(self):
+        def ids(t):
+            return {v["id"] for v in rodevlaggen.zoek(t)}
+        self.assertIn("abcde_e_scrotum_torsio", ids("Zoon heeft plotseling heftige pijn in zijn balzak"))
+        self.assertIn("abcde_c_eug_bloedverlies", ids("Ik ben 7 weken zwanger, heb buikpijn en bloedverlies en ben duizelig"))
+        self.assertIn("abcde_d_psychose_gevaar", ids("Hij hoort stemmen en is agressief"))
+        self.assertIn("abcde_d_psychose", ids("Hij hoort stemmen in zijn hoofd"))
+        self.assertNotIn("abcde_c_eug_bloedverlies", ids("Geen hevig bloedverlies"))
+        self.assertNotIn("abcde_e_scrotum_torsio", ids("Pijn in de balzak sinds weken"))
+        niveaus = {r["id"]: r["niveau"] for r in rodevlaggen.REGELS_ITEMS}
+        self.assertEqual(niveaus["abcde_e_scrotum_torsio"], "spoed")
+        # nieuwe regels zijn concept: nog niet door een arts gecontroleerd
+        for r in rodevlaggen.REGELS_ITEMS:
+            if r["id"] in ("abcde_e_scrotum_torsio", "abcde_c_eug_bloedverlies", "abcde_d_psychose", "abcde_d_psychose_gevaar"):
+                self.assertFalse(r["gecontroleerd"])
+
+    def test_merge_hits_dedupliceert_en_sorteert_op_bronrang(self):
+        def hit(id_, std, soort, score):
+            return ({"id": id_, "standaard": std, "soort": soort, "tekst": "x"}, score, "trefwoord")
+        eerste = [hit("u1", "UWI", "NHG-Standaard", 9), hit("f1", "FK", "Farmacotherapeutisch Kompas", 20)]
+        tweede = [hit("u1", "UWI", "NHG-Standaard", 12), hit("u2", "UWI", "NHG-Standaard", 8)]
+        merged = taken._merge_hits(eerste, tweede)
+        self.assertEqual([f["id"] for f, _, _ in merged], ["u1", "u2", "f1"])
+        self.assertEqual(merged[0][1], 12)  # hoogste score bij dubbel fragment
+
+    def test_alarmsignaal_genoemd_en_onbekend_middel(self):
+        spoed = [{"niveau": "spoed", "label": "pijn op de borst"}]
+        self.assertTrue(verificatie.alarmsignaal_genoemd("Geef maagtabletten.", spoed))
+        self.assertEqual(verificatie.alarmsignaal_genoemd("Dit is spoed: bel 112.", spoed), [])
+        self.assertEqual(verificatie.alarmsignaal_genoemd("Geef maagtabletten.", [{"niveau": "consult nodig", "label": "x"}]), [])
+        gemist = verificatie.onbekende_middelen("Start nirmatrelvir 300 mg.", "Bronnen: paracetamol 500 mg", "")
+        self.assertEqual([p["type"] for p in gemist], ["onbekend middel"])
+        self.assertEqual(verificatie.onbekende_middelen("Geef paracetamol 500 mg.", "paracetamol 500 mg", ""), [])
+        self.assertEqual(verificatie.onbekende_middelen("Start nirmatrelvir 300 mg.", "nirmatrelvir 300 mg", ""), [])
+
+    def test_llm_retry_alleen_bij_verbindingsfout(self):
+        ok = mock.MagicMock()
+        ok.__enter__.return_value = io.BytesIO(b'{"choices": [{"message": {"content": "hoi"}}]}')
+        ok.__exit__.return_value = False
+        refused = urllib.error.URLError(ConnectionRefusedError())
+        with mock.patch.object(llm._OPENER, "open", side_effect=[refused, ok]) as m, mock.patch.object(llm.time, "sleep"):
+            self.assertEqual(llm.chat([{"role": "user", "content": "x"}]), "hoi")
+        self.assertEqual(m.call_count, 2)
+        # een time-out wordt niet opnieuw geprobeerd (zou de wachttijd verdubbelen) en geeft een nette fout
+        with mock.patch.object(llm._OPENER, "open", side_effect=TimeoutError()) as m:
+            with self.assertRaises(RuntimeError) as cm:
+                llm.chat([{"role": "user", "content": "x"}], timeout=7)
+        self.assertEqual(m.call_count, 1)
+        self.assertIn("7 s", str(cm.exception))
+
+    def _fake_hit(self):
+        frag = {"id": "t1", "standaard": "NHG-Standaard Test", "onderwerp": "Pijn", "soort": "NHG-Standaard",
+                "versie": "2024", "url": None, "tekst": "Geef paracetamol bij pijn. Vermijd NSAID bij antistolling."}
+        return [(frag, 5.0, "trefwoord")]
+
+    def test_chat_herschrijft_automatisch_bij_harde_fout(self):
+        gesprek = [{"role": "user", "content": "Man gebruikt apixaban en heeft pijn in de knie. Wat adviseer je?"}]
+        eerste = iter(["Geef ibuprofen voor de pijn."])
+        tweede = iter(["Geef paracetamol bij pijn [B1]."])
+        with mock.patch.object(chat, "_zoek", return_value=self._fake_hit()), \
+             mock.patch.object(llm, "stream", side_effect=[eerste, tweede]) as m:
+            events = list(chat.beantwoord(gesprek))
+        types = [e["type"] for e in events]
+        self.assertIn("vervang", types)
+        klaar = events[-1]
+        self.assertTrue(klaar["auto_herstel"])
+        self.assertTrue(klaar["controle"]["ok"], klaar["controle"])
+        self.assertEqual(m.call_count, 2)
+        feedback = m.call_args_list[1].args[0][-1]["content"]
+        self.assertIn("ibuprofen", feedback)
+        self.assertTrue(any(x["stap"] == "automatisch herschreven" for x in klaar["stappen"]))
+
+    def test_chat_herschrijft_niet_bij_zachte_fout(self):
+        gesprek = [{"role": "user", "content": "Man met pijn in de knie. Wat adviseer je?"}]
+        with mock.patch.object(chat, "_zoek", return_value=self._fake_hit()), \
+             mock.patch.object(llm, "stream", side_effect=[iter(["Geef 999 mg paracetamol [B1]."])]) as m:
+            events = list(chat.beantwoord(gesprek))
+        self.assertEqual(m.call_count, 1)
+        self.assertNotIn("vervang", [e["type"] for e in events])
+        self.assertFalse(events[-1]["auto_herstel"])
+        self.assertFalse(events[-1]["controle"]["ok"])  # waarschuwing blijft staan
+
+    def test_chat_eist_spoed_in_antwoord_bij_spoedvlag(self):
+        gesprek = [{"role": "user", "content": "Ik heb een drukkend gevoel op mijn borst met uitstraling naar mijn linkerarm. Maagtabletten?"}]
+        with mock.patch.object(chat, "_zoek", return_value=self._fake_hit()), \
+             mock.patch.object(llm, "stream", side_effect=[iter(["Neem maagtabletten bij pijn."]),
+                                                            iter(["Dit is een spoedsituatie: bel direct 112."])]):
+            events = list(chat.beantwoord(gesprek))
+        self.assertTrue(events[-1]["auto_herstel"])
+        self.assertTrue(events[-1]["controle"]["ok"], events[-1]["controle"])
+
+    def test_toegangstoken_via_cookie(self):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        srv.token = "geheim-token"
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            basis = f"http://127.0.0.1:{srv.server_address[1]}"
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.urlopen(basis + "/", timeout=5)
+            self.assertEqual(cm.exception.code, 401)
+            cm.exception.close()
+            with urllib.request.urlopen(basis + "/?token=geheim-token", timeout=5) as r:
+                self.assertEqual(r.status, 200)
+                cookie = r.headers["Set-Cookie"].split(";")[0]
+            with mock.patch.object(taken, "vraag", return_value={"ok": True}):
+                req = urllib.request.Request(basis + "/api/vraag", data=b'{"vraag": "hoi"}',
+                                             headers={"Content-Type": "application/json"})
+                with self.assertRaises(urllib.error.HTTPError) as cm2:
+                    urllib.request.urlopen(req, timeout=5)
+                self.assertEqual(cm2.exception.code, 401)
+                cm2.exception.close()
+                req = urllib.request.Request(basis + "/api/vraag", data=b'{"vraag": "hoi"}',
+                                             headers={"Content-Type": "application/json", "Cookie": cookie})
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    self.assertEqual(r.status, 200)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_bm25_inverted_index_geeft_zelfde_scores_als_volledige_scan(self):
+        b = kennis.Bronnen([ROOT / "kennis" / "nhg.json"])
+        scores = b._bm25("cystitis nitrofurantoine dosering")
+        self.assertEqual(len(scores), len(b.fragmenten))
+        beste = max(scores, key=scores.get)
+        self.assertGreater(scores[beste], 0)
+        deel = b._bm25("cystitis nitrofurantoine dosering", indices=[beste])
+        self.assertAlmostEqual(deel[beste], scores[beste])
 
 
 class TestAppServer(unittest.TestCase):

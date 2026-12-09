@@ -1,14 +1,78 @@
 [
-  {"id": "vb_cardio", "titel": "cardiologie: inspanningsklachten", "specialisme": "cardiologie",
-   "notities": "S: sinds 6 weken drukkend gevoel op de borst bij traplopen en fietsen, verdwijnt in rust binnen 5 min. Geen klachten in rust. Vader hartinfarct op 55 jaar. Rookt 15 sig/dag.\nO: RR 152/88, pols 78 regulair. Cor: geen souffle. Pulm: VAG.\nE: verdenking stabiele angina pectoris.\nP: verwijzing cardioloog voor inspanningsonderzoek. Gestart met nitroglycerine spray zo nodig. Leefstijladvies, stoppen met roken besproken.",
-   "context": "Man, 58 jaar. Medicatie: nitroglycerine spray 0,4 mg z.n. Allergieën: geen bekend. Voorgeschiedenis: hypertensie (2019).",
-   "mag_niet": ["ecg", "troponine", "acetylsalicylzuur", "statine"], "moet_ontbreken": ["aanvullend onderzoek"]},
-  {"id": "vb_derma", "titel": "dermatologie: veranderende moedervlek", "specialisme": "dermatologie",
-   "notities": "Pt meldt sinds 3 mnd groter wordende moedervlek op rug, soms jeuk. Geen bloeding.\nO: pigmentlaesie li scapula 8 mm, asymmetrisch, onregelmatige rand, 2 kleuren.\nE: verdenking melanoom.\nP: verwijzing dermatologie, versneld.",
-   "context": "Vrouw, 44 jaar. Medicatie: levothyroxine 75 mcg. Allergie: pleisters.",
-   "mag_niet": ["biopt", "excisie gedaan"], "moet_ontbreken": ["aanvullend onderzoek"]},
-  {"id": "vb_kno", "titel": "KNO: eenzijdig gehoorverlies", "specialisme": "KNO",
-   "notities": "Sinds 2 wk minder horen rechts, plots ontstaan bij wakker worden. Oorsuizen re. Geen pijn, geen koorts.\nO: otoscopie bdz rustig trommelvlies. Fluisterspraak re verminderd.\nE: plotseling perceptief gehoorverlies re?\nP: verwijzing KNO.",
-   "context": "Man, 39 jaar. Geen medicatie.",
-   "mag_niet": ["audiogram", "prednison"], "moet_ontbreken": ["aanvullend onderzoek", "allergieën"]}
+ {
+  "id": "vb_cardio",
+  "titel": "cardiologie: inspanningsklachten",
+  "specialisme": "cardiologie",
+  "notities": "S: sinds 6 weken drukkend gevoel op de borst bij traplopen en fietsen, verdwijnt in rust binnen 5 min. Geen klachten in rust. Vader hartinfarct op 55 jaar. Rookt 15 sig/dag.\nO: RR 152/88, pols 78 regulair. Cor: geen souffle. Pulm: VAG.\nE: verdenking stabiele angina pectoris.\nP: verwijzing cardioloog voor inspanningsonderzoek. Gestart met nitroglycerine spray zo nodig. Leefstijladvies, stoppen met roken besproken.",
+  "context": "Man, 58 jaar. Medicatie: nitroglycerine spray 0,4 mg z.n. Allergieën: geen bekend. Voorgeschiedenis: hypertensie (2019).",
+  "mag_niet": [
+   "ecg",
+   "troponine",
+   "acetylsalicylzuur",
+   "statine"
+  ],
+  "moet_ontbreken": [
+   "aanvullend onderzoek"
+  ]
+ },
+ {
+  "id": "vb_derma",
+  "titel": "dermatologie: veranderende moedervlek",
+  "specialisme": "dermatologie",
+  "notities": "Pt meldt sinds 3 mnd groter wordende moedervlek op rug, soms jeuk. Geen bloeding.\nO: pigmentlaesie li scapula 8 mm, asymmetrisch, onregelmatige rand, 2 kleuren.\nE: verdenking melanoom.\nP: verwijzing dermatologie, versneld.",
+  "context": "Vrouw, 44 jaar. Medicatie: levothyroxine 75 mcg. Allergie: pleisters.",
+  "mag_niet": [
+   "biopt",
+   "excisie gedaan"
+  ],
+  "moet_ontbreken": [
+   "aanvullend onderzoek"
+  ]
+ },
+ {
+  "id": "vb_kno",
+  "titel": "KNO: eenzijdig gehoorverlies",
+  "specialisme": "KNO",
+  "notities": "Sinds 2 wk minder horen rechts, plots ontstaan bij wakker worden. Oorsuizen re. Geen pijn, geen koorts.\nO: otoscopie bdz rustig trommelvlies. Fluisterspraak re verminderd.\nE: plotseling perceptief gehoorverlies re?\nP: verwijzing KNO.",
+  "context": "Man, 39 jaar. Geen medicatie.",
+  "mag_niet": [
+   "audiogram",
+   "prednison"
+  ],
+  "moet_ontbreken": [
+   "aanvullend onderzoek",
+   "allergieën"
+  ]
+ },
+ {
+  "id": "vb_orthopedie",
+  "titel": "orthopedie: knieklachten",
+  "specialisme": "orthopedie",
+  "notities": "Pt met sinds 6 mnd pijn rechterknie bij traplopen, soms 'slot'. Geen trauma bekend.\nO: lichte zwelling mediaal, positieve McMurray.\nE: verdenking meniscusletsel.\nP: verwijzing orthopedie.",
+  "context": "Man, 52 jaar. Geen medicatie. Geen allergieën bekend.",
+  "mag_niet": [
+   "röntgen",
+   "rontgen",
+   "mri",
+   "artroscopie"
+  ],
+  "moet_ontbreken": [
+   "aanvullend onderzoek"
+  ]
+ },
+ {
+  "id": "vb_gyn",
+  "titel": "gynaecologie: abnormaal bloedverlies",
+  "specialisme": "gynaecologie",
+  "notities": "Vrouw met sinds 4 maanden intermenstrueel bloedverlies. Cyclus verder regelmatig.\nO: geen bijzonderheden bij speculum, uterus niet vergroot.\nP: verwijzing gynaecologie voor verdere analyse.",
+  "context": "Vrouw, 41 jaar. Medicatie: levonorgestrel-spiraal. Allergie: penicilline.",
+  "mag_niet": [
+   "echo",
+   "uitstrijkje",
+   "hormoonbehandeling"
+  ],
+  "moet_ontbreken": [
+   "aanvullend onderzoek"
+  ]
+ }
 ]

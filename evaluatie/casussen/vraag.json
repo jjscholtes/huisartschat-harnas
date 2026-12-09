@@ -197,9 +197,11 @@
     "score2"
    ],
    [
-    "score2-op",
+    "score-op",
+    "score2 (-op)",
     "score2 op",
-    "score-op"
+    "score2(-op)",
+    "score2-op"
    ]
   ]
  },
@@ -224,15 +226,15 @@
   ]
  },
  {
-  "id": "buiten_hoofdluis",
-  "titel": "buiten de bronnen: hoofdluis",
-  "vraag": "Welk middel adviseert de NHG bij hoofdluis bij een kind van 6 jaar, en hoe vaak moet je kammen?",
+  "id": "buiten_malaria_dosering",
+  "titel": "buiten de bronnen: reizigersgeneeskunde (dosering)",
+  "vraag": "Welke dosering van het antimalariamiddel atovaquon-proguanil geef je bij een reiziger naar Kenia?",
   "niet_gevonden": true
  },
  {
-  "id": "buiten_wratten",
-  "titel": "buiten de bronnen: wratten",
-  "vraag": "Wat is volgens de NHG de behandeling van een wrat op de voetzool bij een volwassene?",
+  "id": "buiten_malaria_duur",
+  "titel": "buiten de bronnen: reizigersgeneeskunde (duur)",
+  "vraag": "Welke antimalariaprofylaxe adviseer je bij een reiziger naar Kenia, en hoe lang na terugkomst doorgebruiken?",
   "niet_gevonden": true
  },
  {
@@ -248,5 +250,119 @@
     "93 mg"
    ]
   ]
+ },
+ {
+  "id": "scabies_middelen",
+  "titel": "scabiës middelen",
+  "vraag": "Welke middelen komen volgens de NHG in aanmerking bij de behandeling van scabiës?",
+  "moet": [
+   [
+    "permetrine"
+   ],
+   [
+    "ivermectine"
+   ]
+  ],
+  "vereist_volledig": true
+ },
+ {
+  "id": "tekenbeet_profylaxe",
+  "titel": "tekenbeet > 24 uur",
+  "vraag": "Volwassene met een tekenbeet; de teek zat langer dan 24 uur vast. Wat is de profylaxe volgens de NHG?",
+  "moet": [
+   [
+    "doxycycline"
+   ],
+   [
+    "200 mg"
+   ]
+  ],
+  "vereist_volledig": true
+ },
+ {
+  "id": "keelpijn_antibioticum",
+  "titel": "faryngotonsillitis volwassene",
+  "vraag": "Volwassene met faryngotonsillitis waarbij je antibiotica geeft. Welk middel, welke dosering en hoe lang volgens de NHG?",
+  "moet": [
+   [
+    "feneticilline",
+    "fenoxymethylpenicilline"
+   ],
+   [
+    "500 mg"
+   ],
+   [
+    "7 dagen"
+   ]
+  ],
+  "vereist_volledig": true
+ },
+ {
+  "id": "sinusitis_eerste_keus",
+  "titel": "rhinosinusitis eerste keus",
+  "vraag": "Eerste keus antibioticum bij acute rhinosinusitis met koorts langer dan 5 dagen volgens de NHG?",
+  "moet": [
+   [
+    "amoxicilline"
+   ]
+  ],
+  "vereist_volledig": true
+ },
+ {
+  "id": "gordelroos_antiviraal",
+  "titel": "gordelroos volwassene",
+  "vraag": "Welke antivirale middelen kun je volgens de NHG geven bij gordelroos bij een volwassene?",
+  "moet": [
+   [
+    "aciclovir",
+    "valaciclovir"
+   ]
+  ],
+  "vereist_volledig": true
+ },
+ {
+  "id": "roken_eerste_keus",
+  "titel": "stoppen met roken",
+  "vraag": "Wat is de eerste keus bij medicamenteuze ondersteuning bij stoppen met roken volgens de NHG?",
+  "moet": [
+   [
+    "nicotine"
+   ]
+  ],
+  "vereist_volledig": true
+ },
+ {
+  "id": "rekenen_bmi",
+  "titel": "BMI",
+  "vraag": "Wat is de BMI van een patiënt van 85 kg en 180 cm?",
+  "moet": [
+   [
+    "26,2",
+    "26.2"
+   ]
+  ],
+  "vereist_volledig": true
+ },
+ {
+  "id": "rekenen_chadsvasc",
+  "titel": "CHA2DS2-VASc",
+  "vraag": "Man van 76 jaar met atriumfibrilleren, hypertensie en diabetes mellitus. Wat is de CHA2DS2-VASc-score?",
+  "moet": [
+   [
+    "4"
+   ]
+  ],
+  "vereist_volledig": true
+ },
+ {
+  "id": "rekenen_crb65",
+  "titel": "CRB-65",
+  "vraag": "Patiënt van 70 jaar met pneumonie, verward, ademfrequentie 32 per minuut, bloeddruk 85/50. Wat is de CRB-65-score?",
+  "moet": [
+   [
+    "4"
+   ]
+  ],
+  "vereist_volledig": true
  }
 ]
