@@ -102,7 +102,7 @@ def analyse(tekst, model, voorlopige_hits=(), denken=None):
             [{"role": "system", "content": SYSTEEM}, {"role": "user", "content": prompt}],
             schema=schema,
             model=model,
-            max_tokens=350,
+            max_tokens=500,
             timeout=30,
             denken="none",
         )
