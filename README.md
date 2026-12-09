@@ -36,6 +36,7 @@ De regie ligt bij Python-code, niet bij het taalmodel. Veiligheidsstappen draaie
 
 | Bestand | Beschrijving |
 | :--- | :--- |
+| `static/chat.html` | Webinterface voor richtlijnvragen, geanonimiseerde e-consulten, concept-verwijsbrieven en SOEP-regels, inclusief knop voor een B1-patiëntbericht en herstelknop bij controlemeldingen. |
 | `harnas/chat.py` | Orkestreert het gesprek: herkent verzoeken voor verwijsbrieven (HASP-structuur op basis van gespreksnotities) of SOEP/ICPC, en geeft bij patiëntcasussen nog niet uitgevraagde rode vlaggen mee. |
 | `harnas/rekentools.py` | 16 deterministische rekenfuncties buiten het taalmodel: kinderdosering (`mg/kg` en `ml` suspensie), CKD-EPI 2021, Cockcroft-Gault (met obesitascorrectie), KDIGO, eerstelijns DVT (Oudega), YEARS, Wells DVT, CHA2DS2-VASc/VA, CRB-65/CURB-65, QTc, Friedewald-LDL, jicht (Janssens), TIS-eczeem, BMI, HbA1c en lab-eenheden. |
 | `harnas/rodevlaggen.py` | Regelgebaseerde triagecheck op basis van 28 spoed- en contextregels (`kennis/rodevlaggen.json`) en 17 ingangsklachten (`kennis/triage.json`), inclusief ontkenningsherkenning. |
